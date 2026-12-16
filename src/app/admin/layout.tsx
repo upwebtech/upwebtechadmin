@@ -8,13 +8,18 @@ import { Header } from '@/components/layouts/Header';
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <NavProvider>
-      <div className="flex min-h-screen bg-slate-950 text-slate-100">
-        <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          <Header />
-          <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto max-w-7xl w-full mx-auto">
-            {children}
-          </main>
+      <div className="min-h-screen bg-transparent text-slate-100">
+        <div className="mx-auto flex min-h-screen w-full max-w-[1800px]">
+          <Sidebar />
+          <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+            <Header />
+            <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 sm:py-8 xl:px-10">
+              {children}
+            </main>
+            <footer className="border-t border-slate-800/70 px-6 py-4 text-center text-[11px] text-slate-500">
+              UP Web Tech <span className="px-1.5 text-slate-700">·</span> Business workspace
+            </footer>
+          </div>
         </div>
       </div>
     </NavProvider>
