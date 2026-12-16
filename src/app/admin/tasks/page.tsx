@@ -168,7 +168,9 @@ export default function TasksPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {filteredTasks.length === 0 ? (\n                <tr><td colSpan={6} className="p-10 text-center text-slate-500">No tasks match these filters.</td></tr>\n              ) : filteredTasks.map((task) => (
+              {filteredTasks.length === 0 ? (
+                <tr><td colSpan={6} className="p-10 text-center text-slate-500">No tasks match these filters.</td></tr>
+              ) : filteredTasks.map((task) => (
                 <tr key={task.id} className="transition hover:bg-slate-800/40">
                   <td className="p-3.5 font-bold text-white">
                     <div className="flex items-center gap-2">
