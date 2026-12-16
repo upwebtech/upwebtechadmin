@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect -- async Supabase loader updates state after the request resolves. */
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Clock3, ExternalLink, Loader2, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -73,8 +75,6 @@ export default function WorkerTasksPage() {
     setLoading(false);
   }, []);
 
-  // The async loader synchronizes Supabase data after mount; state updates occur after its network request.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     if (isReady && user) void load();
   }, [isReady, user, load]);
