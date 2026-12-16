@@ -29,10 +29,33 @@ export default function AuthPage() {
     setBusy(true);
     try {
       if (mode === 'login') {
-        const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) throw signInError;
+        const authUserId = data.user?.id;
+        if (!authUserId) throw new Error('Your account session could not be verified. Please sign in again.');
+        const { data: profile, error: profileError } = await supabase
+          .from('users')
+          .select('role, status')
+          .eq('auth_user_id', authUserId)
+          .maybeSingle();
+        if (profileError) throw profileError;
+        if (!profile || profile.status !== 'ACTIVE') {
+          await supabase.auth.signOut();
+          throw new Error('Your workspace profile is not active yet. Please contact the administrator.');
+        }
+        const workspaceByRole: Record<string, string> = {
+          SUPER_ADMIN: '/admin/dashboard',
+          ADMIN: '/admin/dashboard',
+          WORKER: '/worker/dashboard',
+          CLIENT: '/client/dashboard',
+        };
+        const destination = workspaceByRole[profile.role];
+        if (!destination) {
+          await supabase.auth.signOut();
+          throw new Error('Your account does not have a supported workspace role.');
+        }
         setMessage('Signed in. Opening your workspace…');
-        router.replace('/');
+        router.replace(destination);
         router.refresh();
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -43,7 +66,7 @@ export default function AuthPage() {
         if (signUpError) throw signUpError;
         if (data.session) {
           setMessage('Account created. Your client workspace is being prepared.');
-          router.replace('/');
+          router.replace('/client/dashboard');
           router.refresh();
         } else {
           setMessage('Account created. Check your email to confirm your address, then sign in.');
