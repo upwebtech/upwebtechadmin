@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
-  LogOut, Layers, Bell, ExternalLink, X, ShieldCheck, Sparkles,
+  LogOut, Layers, Bell, ExternalLink, X, ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useNav } from '@/lib/nav/NavContext';
@@ -14,7 +14,7 @@ import { Logo } from '@/components/branding/Logo';
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { role, user, loginAs, logout } = useAuth();
+  const { role, user, logout } = useAuth();
   const { isMobileSidebarOpen, closeMobileSidebar } = useNav();
 
   const adminNav = [
