@@ -48,9 +48,9 @@ export default function ClientNoticesPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl space-y-7">
       {/* Client Notice Header */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 p-5 sm:p-6 md:flex-row md:items-center">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
             Client Advisory
@@ -101,7 +101,7 @@ export default function ClientNoticesPage() {
 
       {/* Notices */}
       <div className="space-y-4">
-        {filteredNotices.map((notice) => (
+        {filteredNotices.length === 0 ? (<div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 px-6 py-12 text-center"><Bell className="mx-auto h-7 w-7 text-slate-500" /><p className="mt-3 text-sm font-semibold text-slate-200">No notices found</p><p className="mt-1 text-xs text-slate-500">New client updates will appear here.</p></div>) : filteredNotices.map((notice) => (
           <div
             key={notice.id}
             className={`p-6 rounded-2xl border transition-all ${

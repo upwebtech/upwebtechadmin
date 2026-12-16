@@ -23,6 +23,11 @@ export default function ServicesPage() {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p className="text-xs text-slate-400">Available packages</p><p className="mt-2 text-2xl font-black text-white">{services.length}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p className="text-xs text-slate-400">Starting price</p><p className="mt-2 text-2xl font-black text-cyan-400">₹{services.length ? Math.min(...services.map((s) => s.basePrice)).toLocaleString('en-IN') : '0'}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p className="text-xs text-slate-400">Longest delivery</p><p className="mt-2 text-2xl font-black text-white">{services.length ? Math.max(...services.map((s) => s.estimatedDays)) : 0} days</p></div>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {services.map((service) => (
           <div
@@ -50,6 +55,7 @@ export default function ServicesPage() {
             </div>
           </div>
         ))}
+        {services.length === 0 && <div className="col-span-full rounded-2xl border border-dashed border-slate-700 p-10 text-center text-sm text-slate-400">No service packages configured yet.</div>}
       </div>
     </div>
   );

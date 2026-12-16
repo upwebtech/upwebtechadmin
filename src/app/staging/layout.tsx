@@ -243,7 +243,7 @@ export default function StagingLayout({
                       <button
                         type="button"
                         key={cat.id}
-                        onClick={() => setFeedbackCategory(cat.id as any)}
+                        onClick={() => setFeedbackCategory(cat.id as 'UI_UX' | 'BUG' | 'FEATURE' | 'GENERAL')}
                         className={`p-2 text-xs font-semibold rounded-xl border text-center transition ${
                           feedbackCategory === cat.id
                             ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/40'

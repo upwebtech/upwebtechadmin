@@ -21,6 +21,8 @@ export const NavProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Automatically close mobile sidebar on route change
   useEffect(() => {
+    // Route changes are an external navigation event; close the mobile drawer after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMobileSidebarOpen(false);
   }, [pathname]);
 

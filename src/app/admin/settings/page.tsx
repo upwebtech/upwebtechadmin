@@ -16,7 +16,7 @@ export default function SettingsPage() {
   };
 
   const handleResetData = () => {
-    if (confirm('Are you sure you want to restore the platform database to factory seed data?')) {
+    if (confirm('Restore the demo workspace to its original sample data? Current demo edits will be lost.')) {
       store.resetToSeed();
       setResetMessage(true);
       setTimeout(() => setResetMessage(false), 4000);
@@ -44,6 +44,7 @@ export default function SettingsPage() {
           <Logo size="md" />
         </div>
 
+        <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-300">Demo settings screen: saving currently shows a preview confirmation only. Persistent company settings are not connected to the database yet.</p>
         <form onSubmit={handleSave} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -69,7 +70,7 @@ export default function SettingsPage() {
               <label className="block text-xs font-semibold text-slate-300 mb-1">Official Support Email</label>
               <input
                 type="email"
-                defaultValue="contact@upwebtech.com"
+                defaultValue=""
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
               />
             </div>
@@ -77,7 +78,7 @@ export default function SettingsPage() {
               <label className="block text-xs font-semibold text-slate-300 mb-1">Contact Phone</label>
               <input
                 type="text"
-                defaultValue="+91 9876543210"
+                defaultValue=""
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
               />
             </div>
@@ -126,7 +127,7 @@ export default function SettingsPage() {
           <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
             {saved ? (
               <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Settings updated successfully
+                <CheckCircle2 className="w-4 h-4" /> Demo preview acknowledged — settings are not persisted yet
               </span>
             ) : (
               <span></span>
@@ -149,12 +150,12 @@ export default function SettingsPage() {
           <span>Demo Data &amp; Database Maintenance</span>
         </div>
         <p className="text-xs text-slate-400">
-          Reset all tables, projects, workers, clients, and activity logs to the clean factory seed state.
+          Reset the in-memory demo workspace data to the original sample records. This does not reset a connected production database.
         </p>
 
         {resetMessage && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
-            ✓ Database successfully restored to factory seed data!
+            ✓ Demo workspace restored to its sample data.
           </div>
         )}
 

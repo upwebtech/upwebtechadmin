@@ -21,6 +21,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Default to Super Admin for quick preview or restore from sessionStorage
     const savedRole = (sessionStorage.getItem('up_web_tech_role') as UserRole) || 'SUPER_ADMIN';
     const targetUser = store.users.find((u) => u.role === savedRole) || store.users[0];
+    // This one-time hydration restores the demo role from sessionStorage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUser(targetUser);
   }, []);
 

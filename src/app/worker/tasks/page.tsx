@@ -61,7 +61,7 @@ export default function WorkerTasksPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl space-y-7">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -101,6 +101,14 @@ export default function WorkerTasksPage() {
             <span>Table View</span>
           </button>
         </div>
+      </div>
+
+      {/* Task status overview */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">All assigned</p><p className="mt-2 text-2xl font-bold text-white">{myTasks.length}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">To do</p><p className="mt-2 text-2xl font-bold text-slate-200">{myTasks.filter((t) => t.status === 'TODO').length}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">In progress</p><p className="mt-2 text-2xl font-bold text-cyan-300">{myTasks.filter((t) => t.status === 'IN_PROGRESS').length}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Completed</p><p className="mt-2 text-2xl font-bold text-emerald-300">{myTasks.filter((t) => t.status === 'DONE').length}</p></div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -144,7 +152,7 @@ export default function WorkerTasksPage() {
             return (
               <div
                 key={col.id}
-                className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col min-h-[500px]"
+                className="flex min-h-[500px] flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4"
               >
                 {/* Column Header */}
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-800">
@@ -166,7 +174,7 @@ export default function WorkerTasksPage() {
                     colTasks.map((task) => (
                       <div
                         key={task.id}
-                        className="bg-slate-950 border border-slate-800/80 hover:border-slate-700 rounded-xl p-3.5 space-y-2.5 transition shadow-sm"
+                        className="space-y-2.5 rounded-xl border border-slate-800/80 bg-slate-950 p-3.5 shadow-sm transition hover:border-slate-700"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <StatusBadge status={task.priority} type="priority" />

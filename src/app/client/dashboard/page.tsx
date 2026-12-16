@@ -64,7 +64,7 @@ export default function ClientDashboardPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl space-y-7">
       {/* Welcome Banner */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-blue-950/40 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -90,9 +90,16 @@ export default function ClientDashboardPage() {
         )}
       </div>
 
+      {/* Account overview */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">My projects</p><p className="mt-2 text-2xl font-bold text-white">{myProjects.length}</p><p className="mt-1 text-[11px] text-slate-500">Projects in your account</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Active projects</p><p className="mt-2 text-2xl font-bold text-cyan-300">{myProjects.filter((p) => !['COMPLETED', 'CANCELLED'].includes(p.status)).length}</p><p className="mt-1 text-[11px] text-slate-500">Currently in delivery</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Invoices</p><p className="mt-2 text-2xl font-bold text-emerald-300">{myInvoices.length}</p><p className="mt-1 text-[11px] text-slate-500">Billing records available</p></div>
+      </div>
+
       {/* Visual Roadmap Progression (Section 11) */}
       {activeProject && (
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+        <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[10px] font-mono text-cyan-400">{activeProject.projectCode}</span>
@@ -155,7 +162,7 @@ export default function ClientDashboardPage() {
       {/* Feedback & Invoices Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Send Revision / Feedback */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+        <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-cyan-400" />
             <h3 className="text-base font-bold text-white">Direct Feedback & Revision Requests</h3>

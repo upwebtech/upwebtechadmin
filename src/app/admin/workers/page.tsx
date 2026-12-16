@@ -49,8 +49,8 @@ export default function WorkersPage() {
       employeeCode,
       designation: designation || 'Full-Stack Developer',
       skills: skillsString.split(',').map((s) => s.trim()).filter(Boolean),
-      phone: phone || '+91 9876543210',
-      email: email || `${employeeCode.toLowerCase()}@upwebtech.com`,
+      phone: phone.trim(),
+      email: email.trim(),
       status: 'ACTIVE',
       joiningDate: new Date().toISOString().split('T')[0],
     });
@@ -100,6 +100,15 @@ export default function WorkersPage() {
             className="w-full bg-slate-950/70 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
           />
         </div>
+      </div>
+
+      {/* Team Overview */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {[
+          { label: 'Total team members', value: store.workers.length, tone: 'text-white' },
+          { label: 'Active members', value: store.workers.filter((w) => w.status === 'ACTIVE').length, tone: 'text-emerald-400' },
+          { label: 'Open assigned tasks', value: store.tasks.filter((t) => t.assignedWorkerId && t.status !== 'DONE').length, tone: 'text-cyan-400' },
+        ].map((item) => <div key={item.label} className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><p className="text-xs text-slate-400">{item.label}</p><p className={`mt-2 text-2xl font-black ${item.tone}`}>{item.value}</p></div>)}
       </div>
 
       {/* Worker Cards Grid */}
@@ -152,13 +161,14 @@ export default function WorkersPage() {
                   Workload:{' '}
                   <strong className="text-white">{activeTasks.length} active</strong> / {assignedTasks.length} total
                 </div>
-                <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
-                  <CheckCircle2 className="w-3 h-3" /> Active
+                <div className={`text-[10px] flex items-center gap-1 font-semibold ${worker.status === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <CheckCircle2 className="w-3 h-3" /> {worker.status === 'ACTIVE' ? 'Active' : worker.status}
                 </div>
               </div>
             </div>
           );
         })}
+        {filteredWorkers.length === 0 && <div className="col-span-full rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center"><p className="text-sm font-semibold text-white">No team members found</p><p className="mt-1 text-xs text-slate-400">Try another search or add a new team member.</p></div>}
       </div>
 
       {/* Add Worker Modal */}

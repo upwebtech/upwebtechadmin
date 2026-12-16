@@ -68,6 +68,12 @@ export default function ReportsPage() {
         </div>
       </div>
 
+      {/* Operational Snapshot */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><p className="text-xs text-slate-400">Projects tracked</p><p className="mt-2 text-2xl font-black text-white">{projects.length}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5"><p className="text-xs text-slate-400">Team members</p><p className="mt-2 text-2xl font-black text-white">{workers.length}</p></div>
+      </div>
+
       {/* Project Profitability Table */}
       <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
         <h2 className="text-base font-bold text-white">Project-Level Profit Margin Breakdown</h2>
@@ -84,6 +90,7 @@ export default function ReportsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
+              {projects.length === 0 && <tr><td colSpan={6} className="p-10 text-center text-slate-400">No project data available yet.</td></tr>}
               {projects.map((p) => {
                 const projectExpenses = expenses
                   .filter((e) => e.projectId === p.id)

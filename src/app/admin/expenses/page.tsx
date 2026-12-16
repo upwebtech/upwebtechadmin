@@ -123,6 +123,7 @@ export default function ExpensesPage() {
                   </td>
                 </tr>
               ))}
+              {filteredExpenses.length === 0 && <tr><td colSpan={5} className="p-10 text-center"><p className="font-semibold text-white">No expenses recorded</p><p className="mt-1 text-xs text-slate-400">Add an expense to include it in operating reports.</p></td></tr>}
             </tbody>
           </table>
         </div>
