@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
+  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList, UserRoundCheck,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
   LogOut, Layers, Bell, ExternalLink, X, ShieldCheck,
 } from 'lucide-react';
@@ -23,6 +23,7 @@ export const Sidebar: React.FC = () => {
     { name: 'Team members', href: '/admin/workers', icon: UserCheck },
     { name: 'Projects', href: '/admin/projects', icon: FolderKanban },
     { name: 'Incoming requests', href: '/admin/requests', icon: ClipboardList },
+    { name: 'Worker assignments', href: '/admin/assignments', icon: UserRoundCheck },
     { name: 'Tasks & delivery', href: '/admin/tasks', icon: CheckSquare },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
     { name: 'Staging previews', href: '/staging/apollo-retail', icon: ExternalLink },
@@ -38,6 +39,7 @@ export const Sidebar: React.FC = () => {
     { name: 'My overview', href: '/worker/dashboard', icon: LayoutDashboard },
     { name: 'My projects', href: '/worker/projects', icon: FolderKanban },
     { name: 'Tasks & sprints', href: '/worker/tasks', icon: CheckSquare },
+    { name: 'My workboard', href: '/worker/workboard', icon: UserRoundCheck },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
     { name: 'Staging previews', href: '/staging/apollo-retail', icon: ExternalLink },
   ];
