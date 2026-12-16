@@ -191,6 +191,7 @@ export default function InvoicesPage() {
                   </tr>
                 );
               })}
+              {invoices.length === 0 && <tr><td colSpan={8} className="p-10 text-center"><p className="font-semibold text-white">No invoices yet</p><p className="mt-1 text-xs text-slate-400">Create an invoice to start tracking billing and payments.</p></td></tr>}
             </tbody>
           </table>
         </div>
