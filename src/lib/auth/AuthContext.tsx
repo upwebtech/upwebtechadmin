@@ -1,7 +1,6 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { User, UserRole } from '@/types';
 import { isSupabaseConfigured, supabase } from '@/lib/db/supabase';
 
@@ -63,35 +62,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const profile = await getProfile(data.session.user.id);
           if (active) setUser(profile);
         } catch (err) {
-          await supabase?.auth.signOut();
           if (active) setAuthError(err instanceof Error ? err.message : 'Unable to load account.');
         }
       }
       if (active) setIsLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) {
         setUser(null);
         setIsLoading(false);
         return;
       }
-      try {
-        const profile = await getProfile(session.user.id);
-        if (active) {
-          setUser(profile);
-          setAuthError(null);
-        }
-      } catch (err) {
-        await supabase?.auth.signOut();
-        if (active) {
-          setUser(null);
-          setAuthError(err instanceof Error ? err.message : 'Unable to load account.');
-        }
-      } finally {
-        if (active) setIsLoading(false);
-      }
+      // Run profile I/O outside the Supabase auth event callback to avoid auth-lock deadlocks.
+      window.setTimeout(() => {
+        void (async () => {
+          try {
+            const profile = await getProfile(session.user.id);
+            if (active) {
+              setUser(profile);
+              setAuthError(null);
+            }
+          } catch (err) {
+            if (active) {
+              setUser(null);
+              setAuthError(err instanceof Error ? err.message : 'Unable to load account.');
+            }
+          } finally {
+            if (active) setIsLoading(false);
+          }
+        })();
+      }, 0);
     });
 
     return () => {
