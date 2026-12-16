@@ -60,22 +60,24 @@ export default function WorkerDashboardPage() {
     };
   }, [isTimerRunning]);
 
-  const currentWorker =
-    store.workers.find((w) => w.email === user?.email) || store.workers[0];
+  // Never show another worker's tasks when the signed-in account has no worker profile.
+  const currentWorker = store.workers.find(
+    (worker) => worker.email.toLowerCase() === user?.email?.toLowerCase()
+  );
 
-  const myProjects = store.projects.filter(
-    (p) => p.assignedWorkerId === currentWorker?.id
-  );
-  const myTasks = store.tasks.filter(
-    (t) => t.assignedWorkerId === currentWorker?.id
-  );
+  const myProjects = currentWorker ? store.projects.filter(
+    (project) => project.assignedWorkerId === currentWorker.id
+  ) : [];
+  const myTasks = currentWorker ? store.tasks.filter(
+    (task) => task.assignedWorkerId === currentWorker.id
+  ) : [];
 
   const pendingTasks = myTasks.filter((t) => t.status !== 'DONE');
   const reviewTasks = myTasks.filter((t) => t.status === 'IN_REVIEW');
   const completedTasks = myTasks.filter((t) => t.status === 'DONE');
-  const mySprintLogs = store.sprintLogs.filter(
-    (l) => l.workerId === currentWorker?.id
-  );
+  const mySprintLogs = currentWorker ? store.sprintLogs.filter(
+    (log) => log.workerId === currentWorker.id
+  ) : [];
 
   const latestNotice = store.notices.find(
     (n) => n.audience === 'ALL' || n.audience === 'WORKER'
@@ -93,7 +95,7 @@ export default function WorkerDashboardPage() {
 
   const handleLogSprintSession = () => {
     const activeTask = myTasks.find((t) => t.id === activeTimerTaskId) || myTasks[0];
-    if (!activeTask) return;
+    if (!activeTask || !currentWorker) return;
 
     const durationMins = Math.max(1, Math.round(timerSeconds / 60));
     store.addSprintLog({
@@ -117,7 +119,7 @@ export default function WorkerDashboardPage() {
 
   const handleConfirmSubmitDeliverable = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedTaskForSubmission) return;
+    if (!selectedTaskForSubmission || !currentWorker) return;
 
     store.updateTaskStatus(
       selectedTaskForSubmission,
