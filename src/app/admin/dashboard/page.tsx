@@ -77,8 +77,12 @@ function MetricCard({
 
 export default function AdminDashboardPage() {
   const [, setTick] = useState(0);
+  const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   useEffect(() => store.subscribe(() => setTick((tick) => tick + 1)), []);
+  useEffect(() => {
+    setCurrentDate(new Date());
+  }, []);
 
   const clients = store.clients;
   const workers = store.workers;
@@ -110,9 +114,9 @@ export default function AdminDashboardPage() {
   const openTasks = tasks.filter((task) => task.status !== 'DONE');
 
   const dueSoonCount = projects.filter((project) => {
-    if (!project.deadline || project.status === 'COMPLETED' || project.status === 'CANCELLED') return false;
+    if (!currentDate || !project.deadline || project.status === 'COMPLETED' || project.status === 'CANCELLED') return false;
     const deadline = new Date(project.deadline);
-    const today = new Date();
+    const today = new Date(currentDate);
     today.setHours(0, 0, 0, 0);
     const nextWeek = new Date(today);
     nextWeek.setDate(nextWeek.getDate() + 7);
@@ -120,9 +124,9 @@ export default function AdminDashboardPage() {
   }).length;
 
   const overdueCount = projects.filter((project) => {
-    if (!project.deadline || project.status === 'COMPLETED' || project.status === 'CANCELLED') return false;
+    if (!currentDate || !project.deadline || project.status === 'COMPLETED' || project.status === 'CANCELLED') return false;
     const deadline = new Date(project.deadline);
-    const today = new Date();
+    const today = new Date(currentDate);
     today.setHours(0, 0, 0, 0);
     return !Number.isNaN(deadline.getTime()) && deadline < today;
   }).length;
