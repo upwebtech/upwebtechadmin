@@ -185,21 +185,21 @@ export default function HomePage() {
                 onClick={() => loginAs('SUPER_ADMIN')}
                 className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 hover:text-white border border-slate-800 text-xs font-bold transition shadow-sm"
               >
-                Admin
+                Admin Preview
               </Link>
               <Link
                 href="/worker/dashboard"
                 onClick={() => loginAs('WORKER')}
                 className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-emerald-400 hover:text-white border border-slate-800 text-xs font-bold transition shadow-sm"
               >
-                Worker
+                Worker Preview
               </Link>
               <Link
                 href="/client/dashboard"
                 onClick={() => loginAs('CLIENT')}
                 className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg shadow-cyan-600/25"
               >
-                Client Portal
+                Client Preview
               </Link>
             </div>
 
@@ -234,7 +234,7 @@ export default function HomePage() {
               {/* Portal Gateway Section */}
               <div className="space-y-2">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Switch Operational Portal
+                  Switch Preview Portal
                 </div>
                 <div className="grid grid-cols-1 gap-2">
                   <Link
@@ -247,7 +247,7 @@ export default function HomePage() {
                   >
                     <span className="flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-cyan-400" />
-                      Admin Command Center
+                      Admin Preview Workspace
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
@@ -262,7 +262,7 @@ export default function HomePage() {
                   >
                     <span className="flex items-center gap-2">
                       <UserCheck className="w-4 h-4 text-emerald-400" />
-                      Worker Station (Developers)
+                      Worker Preview Workspace
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
@@ -277,7 +277,7 @@ export default function HomePage() {
                   >
                     <span className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-amber-400" />
-                      Client Review Portal
+                      Client Preview Workspace
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
@@ -352,6 +352,11 @@ export default function HomePage() {
             sprint milestones, and live interactive staging sandboxes.
           </p>
 
+          <div className="mx-auto max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-left text-xs text-amber-100/90">
+            <div className="flex items-center gap-2 font-bold text-amber-300"><Lock className="h-3.5 w-3.5" /> Preview environment</div>
+            <p className="mt-1 leading-relaxed">These portal shortcuts use sample demo accounts, not secure customer login. Do not enter real customer data or passwords here. Production authentication and live database access are not enabled yet.</p>
+          </div>
+
           {/* Primary Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link
@@ -359,7 +364,7 @@ export default function HomePage() {
               onClick={() => loginAs('SUPER_ADMIN')}
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm transition shadow-xl shadow-cyan-600/30 flex items-center justify-center gap-2 group"
             >
-              <span>Launch Agency Operating System</span>
+              <span>Open Admin Preview</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
