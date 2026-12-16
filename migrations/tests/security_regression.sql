@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-09.
+-- Run in Supabase SQL Editor AFTER migrations 01-10.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -98,6 +98,23 @@ BEGIN
     RAISE EXCEPTION 'Private project storage bucket or scoped access policies are incomplete';
   END IF;
 
+  -- Project messaging must enforce participant scope and bounded message text.
+  IF to_regprocedure('public.can_access_project_conversation(uuid)') IS NULL
+     OR has_function_privilege('anon', 'public.can_access_project_conversation(uuid)', 'EXECUTE')
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_policies
+       WHERE schemaname = 'public' AND tablename = 'messages'
+         AND policyname = 'messages_read_participants_or_staff' AND cmd = 'SELECT'
+         AND qual ILIKE '%can_access_project_conversation%'
+     ) OR NOT EXISTS (
+       SELECT 1 FROM pg_policies
+       WHERE schemaname = 'public' AND tablename = 'messages'
+         AND policyname = 'messages_insert_sender_only' AND cmd = 'INSERT'
+         AND with_check ILIKE '%can_access_project_conversation%'
+     ) THEN
+    RAISE EXCEPTION 'Project messaging participant access policies are incomplete';
+  END IF;
+
   -- Browser roles must not have a policy that permits payment mutations.
   SELECT COALESCE(array_agg(policyname), ARRAY[]::TEXT[])
   INTO unsafe_payment_policies
@@ -156,6 +173,6 @@ BEGIN
     RAISE EXCEPTION 'Authenticated profile helper functions are missing';
   END IF;
 
-  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, private storage scope, payment lock, and privileged RPC configuration.';
+  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, project messaging scope, private storage, payment lock, and privileged RPC configuration.';
 END;
 $$;
