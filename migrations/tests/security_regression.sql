@@ -62,6 +62,16 @@ BEGIN
     RAISE EXCEPTION 'Worker task submission/review security workflow is incomplete';
   END IF;
 
+  -- Clients receive a narrow progress view, never the internal task table rows.
+  IF to_regclass('public.client_task_progress') IS NULL
+     OR EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'client_task_progress'
+         AND column_name IN ('worker_notes', 'submission_url', 'review_feedback')
+     ) THEN
+    RAISE EXCEPTION 'Client-safe task progress view is missing or exposes internal fields';
+  END IF;
+
   -- Browser roles must not have a policy that permits payment mutations.
   SELECT COALESCE(array_agg(policyname), ARRAY[]::TEXT[])
   INTO unsafe_payment_policies
