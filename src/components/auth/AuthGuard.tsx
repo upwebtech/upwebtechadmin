@@ -11,7 +11,7 @@ export function AuthGuard({ children, allowedRoles }: { children: React.ReactNod
   const allowed = !!user && user.status === 'ACTIVE' && allowedRoles.includes(user.role);
 
   useEffect(() => {
-    if (isReady && !allowed) router.replace('/');
+    if (isReady && !allowed) router.replace('/auth');
   }, [allowed, isReady, router]);
 
   if (!isReady || !allowed) {
