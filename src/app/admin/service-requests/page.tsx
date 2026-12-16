@@ -45,6 +45,8 @@ export default function AdminServiceRequestsPage() {
   }, []);
 
   useEffect(() => {
+    // The async loader owns its loading/error state; this is the initial fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadRequests();
   }, [loadRequests]);
 
