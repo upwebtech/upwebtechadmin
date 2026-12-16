@@ -181,6 +181,12 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2">
               <Link
+                href="/auth"
+                className="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition"
+              >
+                Sign in / Register
+              </Link>
+              <Link
                 href="/admin/dashboard"
                 onClick={() => loginAs('SUPER_ADMIN')}
                 className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 hover:text-white border border-slate-800 text-xs font-bold transition shadow-sm"
@@ -230,6 +236,15 @@ export default function HomePage() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              <Link
+                href="/auth"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-between p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-sm font-bold text-cyan-200"
+              >
+                Sign in / Create Client Account
+                <ArrowRight className="w-4 h-4" />
+              </Link>
 
               {/* Portal Gateway Section */}
               <div className="space-y-2">
