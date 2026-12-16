@@ -35,7 +35,11 @@ export default function AdminAssignmentsPage() {
     setBusy(project.id);setError('');setNotice('');
     const {error:updateError}=await supabase.from('projects').update({assigned_worker_id:workerId}).eq('id',project.id);
     if(updateError){setError(updateError.message);setBusy('');return;}
-    const {error:memberError}=await supabase.from('project_members').upsert({project_id:project.id,worker_id:workerId,role:'Assigned specialist'},{onConflict:'project_id,worker_id'});
+    // Keep project membership aligned with the single-worker assignment model;
+    // stale memberships would otherwise preserve former workers' project access.
+    const {error:removeError}=await supabase.from('project_members').delete().eq('project_id',project.id);
+    if(removeError){setError('Project assignment saved, but old membership cleanup failed: '+removeError.message);setBusy('');await load();return;}
+    const {error:memberError}=await supabase.from('project_members').insert({project_id:project.id,worker_id:workerId,role:'Assigned specialist'});
     if(memberError){setError('Project assigned, but team membership could not be saved: '+memberError.message);}
     else setNotice('Worker assignment saved.');
     setBusy('');await load();
