@@ -109,6 +109,13 @@ To connect to a live Supabase PostgreSQL database:
    ```
 
 
+### Database security verification
+
+After applying migrations 01-07 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have no payment-write policy, and the project-assignment/request-conversion RPCs use a pinned `search_path`. It raises an exception if a check fails and does not modify application data or schema.
+
+Do not run the demo seed migration against a production database. Keep payment processing disabled until a separately reviewed payment design, webhook verification, reconciliation, and explicit launch approval are completed.
+
+
 ## Current implementation status
 
 - Admin, Worker, and Client workspaces are separate and protected by role checks in the UI.
