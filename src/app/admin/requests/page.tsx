@@ -19,6 +19,8 @@ export default function AdminRequestsPage() {
     setRows((data||[]) as RequestRow[]);
     setLoading(false);
   },[]);
+  // Async Supabase loading updates state after the request resolves.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{void load();},[load]);
 
   async function decide(id:string, status:'PLANNING'|'CANCELLED') {
