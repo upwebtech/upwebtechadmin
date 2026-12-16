@@ -10,7 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export default function ClientProjectsPage() {
   const { user } = useAuth();
   const currentClient =
-    store.clients.find((c) => c.email === user?.email) || store.clients[0];
+    store.clients.find((c) => c.email.toLowerCase() === user?.email?.toLowerCase());
 
   const myProjects = store.projects.filter((p) => p.clientId === currentClient?.id);
 
