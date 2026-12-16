@@ -4,9 +4,11 @@ import React from 'react';
 import { NavProvider } from '@/lib/nav/NavContext';
 import { Sidebar } from '@/components/layouts/Sidebar';
 import { Header } from '@/components/layouts/Header';
+import { AuthGuard } from '@/components/auth/AuthGuard';
 
 export default function WorkerLayout({ children }: { children: React.ReactNode }) {
   return (
+    <AuthGuard allowedRoles={['WORKER']}>
     <NavProvider>
       <div className="min-h-screen bg-transparent text-slate-100">
         <div className="mx-auto flex min-h-screen w-full max-w-[1800px]">
@@ -23,5 +25,6 @@ export default function WorkerLayout({ children }: { children: React.ReactNode }
         </div>
       </div>
     </NavProvider>
+    </AuthGuard>
   );
 }
