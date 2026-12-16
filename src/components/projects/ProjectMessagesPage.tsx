@@ -9,7 +9,6 @@ type Project = { id: string; name: string; project_code: string };
 type Message = { id: string; sender_id: string; message: string; created_at: string };
 
 export default function ProjectMessagesPage() {
-  const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [selected, setSelected] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
