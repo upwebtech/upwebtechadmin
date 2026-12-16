@@ -7,24 +7,38 @@
 ALTER TABLE public.users
   ADD COLUMN IF NOT EXISTS auth_user_id UUID UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE;
 
+-- A self-registered client needs a CRM row so client-scoped project policies can work.
+-- Phone is optional at sign-up and can be completed later from the client profile.
+ALTER TABLE public.clients ALTER COLUMN phone DROP NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_clients_user_id_unique
+  ON public.clients(user_id) WHERE user_id IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  registered_name TEXT;
 BEGIN
+  registered_name := COALESCE(
+    NULLIF(NEW.raw_user_meta_data ->> 'full_name', ''),
+    split_part(NEW.email, '@', 1)
+  );
+
   INSERT INTO public.users (auth_user_id, email, full_name, role, status)
-  VALUES (
-    NEW.id,
-    LOWER(NEW.email),
-    COALESCE(NULLIF(NEW.raw_user_meta_data ->> 'full_name', ''), split_part(NEW.email, '@', 1)),
-    'CLIENT',
-    'ACTIVE'
-  )
+  VALUES (NEW.id, LOWER(NEW.email), registered_name, 'CLIENT', 'ACTIVE')
   ON CONFLICT (auth_user_id) DO UPDATE
     SET email = EXCLUDED.email,
         updated_at = NOW();
+
+  INSERT INTO public.clients (user_id, company_name, contact_name, email, phone)
+  SELECT id, registered_name, registered_name, LOWER(NEW.email), NULL
+  FROM public.users
+  WHERE auth_user_id = NEW.id
+  ON CONFLICT (user_id) DO NOTHING;
+
   RETURN NEW;
 END;
 $$;
