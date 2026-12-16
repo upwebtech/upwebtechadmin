@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { Download, FileText, Loader2, Paperclip, Upload } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
@@ -43,7 +43,7 @@ export default function ProjectFilesPanel({ projectId }: { projectId: string }) 
 
   useEffect(() => { void load(); }, [load]);
 
-  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
