@@ -49,7 +49,7 @@ export default function WorkerDashboardPage() {
 
   // Timer Tick Effect
   useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (isTimerRunning) {
       interval = setInterval(() => {
         setTimerSeconds((sec) => sec + 1);
