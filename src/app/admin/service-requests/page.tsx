@@ -23,6 +23,7 @@ export default function AdminServiceRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [savingId, setSavingId] = useState('');
+  const [convertingId, setConvertingId] = useState('');
 
   const loadRequests = useCallback(async () => {
     const supabase = getSupabaseBrowserClient();
@@ -49,6 +50,17 @@ export default function AdminServiceRequestsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadRequests();
   }, [loadRequests]);
+
+  const convertToProject = async (id: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    setConvertingId(id);
+    setError('');
+    const { error: conversionError } = await supabase.rpc('convert_service_request_to_project', { request_id: id });
+    if (conversionError) setError(conversionError.message);
+    else await loadRequests();
+    setConvertingId('');
+  };
 
   const updateStatus = async (id: string, status: string) => {
     const supabase = getSupabaseBrowserClient();
@@ -88,11 +100,14 @@ export default function AdminServiceRequestsPage() {
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-300">{request.description}</p>
                   <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-slate-500">{request.budget_range && <span>Budget: {request.budget_range}</span>}{request.reference_url && <a href={request.reference_url} target="_blank" rel="noreferrer" className="text-cyan-400 underline">Reference link</a>}</div>
                 </div>
-                <label className="block min-w-44 text-xs font-semibold text-slate-400">Request status
+                <div className="flex min-w-44 flex-col gap-3">
+                <label className="block text-xs font-semibold text-slate-400">Request status
                   <select disabled={savingId === request.id} value={request.status} onChange={(event) => void updateStatus(request.id, event.target.value)} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-xs text-white outline-none focus:border-cyan-400 disabled:opacity-60">
                     {statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}
                   </select>
                 </label>
+                {request.status === 'ACCEPTED' && <button type="button" disabled={convertingId === request.id} onClick={() => void convertToProject(request.id)} className="rounded-xl bg-cyan-400 px-3 py-2.5 text-xs font-black text-slate-950 transition hover:bg-cyan-300 disabled:opacity-60">{convertingId === request.id ? 'Creating project…' : 'Convert to project'}</button>}
+                </div>
               </div>
             </article>
           ))}
