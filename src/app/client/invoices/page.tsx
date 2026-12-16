@@ -14,7 +14,7 @@ export default function ClientInvoicesPage() {
   const myInvoices = store.invoices.filter((i) => i.clientId === currentClient?.id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
         <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
           Billing &amp; Payment History
@@ -24,7 +24,13 @@ export default function ClientInvoicesPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-sm">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Total billed</p><p className="mt-2 text-xl font-bold text-white">₹{myInvoices.reduce((sum, invoice) => sum + invoice.total, 0).toLocaleString('en-IN')}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Paid so far</p><p className="mt-2 text-xl font-bold text-emerald-300">₹{myInvoices.reduce((sum, invoice) => sum + invoice.paidAmount, 0).toLocaleString('en-IN')}</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Balance due</p><p className="mt-2 text-xl font-bold text-amber-300">₹{myInvoices.reduce((sum, invoice) => sum + Math.max(0, invoice.total - invoice.paidAmount), 0).toLocaleString('en-IN')}</p></div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/70 text-slate-400 uppercase font-semibold border-b border-slate-800">
@@ -39,7 +45,7 @@ export default function ClientInvoicesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {myInvoices.map((inv) => (
+              {myInvoices.length === 0 ? (<tr><td colSpan={7} className="p-10 text-center text-slate-500">No invoices are available yet.</td></tr>) : myInvoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-slate-800/40 transition">
                   <td className="p-3.5 font-mono font-bold text-cyan-400">{inv.invoiceNumber}</td>
                   <td className="p-3.5 font-medium text-white">{inv.projectName || inv.notes}</td>
