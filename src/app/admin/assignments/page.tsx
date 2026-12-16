@@ -27,6 +27,8 @@ export default function AdminAssignmentsPage() {
     setProjects((p.data||[]) as Project[]);setWorkers((w.data||[]) as Worker[]);
     setLoading(false);
   },[]);
+  // Async Supabase loading updates state after the request resolves.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{void load();},[load]);
 
   async function assign(project:Project){
