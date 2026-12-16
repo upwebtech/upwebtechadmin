@@ -2,13 +2,12 @@
 
 import React, { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 export default function LoginPage() {
-  const { loginWithPassword, user, isLoading } = useAuth();
+  const { loginWithPassword, user, isLoading, authError } = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,7 +26,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const profile = await loginWithPassword(email, password);
-      const requested = searchParams.get('next');
+      const requested = new URLSearchParams(window.location.search).get('next');
       const allowed = profile.role === 'CLIENT' ? requested?.startsWith('/client/') : profile.role === 'WORKER' ? requested?.startsWith('/worker/') : requested?.startsWith('/admin/');
       const destination = allowed && requested ? requested : profile.role === 'CLIENT' ? '/client/dashboard' : profile.role === 'WORKER' ? '/worker/dashboard' : '/admin/dashboard';
       router.replace(destination);
@@ -56,7 +55,7 @@ export default function LoginPage() {
             <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-300">Password</label>
             <input id="password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none transition focus:border-cyan-500" placeholder="Your password" />
           </div>
-          {error && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
+          {(error || authError) && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error || authError}</p>}
           <button type="submit" disabled={submitting} className="w-full rounded-xl bg-cyan-600 px-4 py-3 font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Signing in…' : 'Sign in securely'}</button>
         </form>
         <p className="mt-6 text-xs leading-5 text-slate-500">New accounts are provisioned by the administrator. Public self-registration and payment transfers are currently disabled.</p>
