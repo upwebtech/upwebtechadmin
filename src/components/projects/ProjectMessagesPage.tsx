@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MessageCircle, RefreshCw, Send } from 'lucide-react';
-import { useAuth } from '@/lib/auth/AuthContext';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 type Project = { id: string; name: string; project_code: string };
