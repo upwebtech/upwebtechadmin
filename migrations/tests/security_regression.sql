@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-10.
+-- Run in Supabase SQL Editor AFTER migrations 01-11.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -115,6 +115,16 @@ BEGIN
     RAISE EXCEPTION 'Project messaging participant access policies are incomplete';
   END IF;
 
+  -- New project messages must trigger private in-app notifications for other participants.
+  IF to_regprocedure('public.notify_project_message_participants()') IS NULL
+     OR NOT EXISTS (
+       SELECT 1 FROM pg_trigger
+       WHERE tgrelid = 'public.messages'::regclass
+         AND tgname = 'notify_project_message_participants' AND NOT tgisinternal
+     ) OR has_function_privilege('anon', 'public.notify_project_message_participants()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Project message notification trigger is missing or publicly executable';
+  END IF;
+
   -- Browser roles must not have a policy that permits payment mutations.
   SELECT COALESCE(array_agg(policyname), ARRAY[]::TEXT[])
   INTO unsafe_payment_policies
@@ -173,6 +183,6 @@ BEGIN
     RAISE EXCEPTION 'Authenticated profile helper functions are missing';
   END IF;
 
-  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, project messaging scope, private storage, payment lock, and privileged RPC configuration.';
+  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, project messaging scope, message notifications, private storage, payment lock, and privileged RPC configuration.';
 END;
 $$;
