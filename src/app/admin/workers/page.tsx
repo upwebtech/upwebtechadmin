@@ -161,8 +161,8 @@ export default function WorkersPage() {
                   Workload:{' '}
                   <strong className="text-white">{activeTasks.length} active</strong> / {assignedTasks.length} total
                 </div>
-                <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
-                  <CheckCircle2 className="w-3 h-3" /> Active
+                <div className={`text-[10px] flex items-center gap-1 font-semibold ${worker.status === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <CheckCircle2 className="w-3 h-3" /> {worker.status === 'ACTIVE' ? 'Active' : worker.status}
                 </div>
               </div>
             </div>
