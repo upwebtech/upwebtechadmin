@@ -734,7 +734,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       key={t.id}
-                      onClick={() => setCalcType(t.id as any)}
+                      onClick={() => setCalcType(t.id as typeof calcType)}
                       className={`p-3 rounded-xl border text-xs font-bold text-center transition ${
                         calcType === t.id
                           ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-black shadow-md'
