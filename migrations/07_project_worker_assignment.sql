@@ -10,7 +10,9 @@ RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $$
+AS $
+DECLARE
+  previous_worker_id UUID;
 BEGIN
   IF public.current_app_role() NOT IN ('SUPER_ADMIN', 'ADMIN') THEN
     RAISE EXCEPTION 'Only staff can assign project workers';
