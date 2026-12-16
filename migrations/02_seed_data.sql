@@ -47,7 +47,7 @@ ON CONFLICT DO NOTHING;
 -- 6. Insert Tasks
 INSERT INTO tasks (id, project_id, assigned_worker_id, title, description, priority, status, deadline) VALUES
   ('t0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Integrate Razorpay Payment Gateway', 'Setup UPI, Cards, and NetBanking checkout flow with webhooks', 'HIGH', 'IN_PROGRESS', '2026-11-18'),
-  ('t0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'Design Mobile Responsive Product Card & Filter', 'Create smooth mobile UX for filtering grocery categories', 'MEDIUM', 'DONE', '2026-11-10'),
+  ('t0000000-0000-0000-0000-000000000002', 'p0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'Design Mobile Responsive Product Card & Filter', 'Create smooth mobile UX for filtering grocery categories', 'MEDIUM', 'DONE', '2026-11-10'),
   ('t0000000-0000-0000-0000-000000000003', 'p0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000003', 'Build Live WebSocket Telemetry Route', 'Connect GPS sensor feed to interactive map dashboard', 'HIGH', 'IN_REVIEW', '2026-11-15'),
   ('t0000000-0000-0000-0000-000000000004', 'p0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000002', 'Figma Mockup for Luxury Suite Gallery', 'Design visual hero banner and photo gallery with booking CTA', 'HIGH', 'IN_PROGRESS', '2026-11-22'),
   ('t0000000-0000-0000-0000-000000000005', 'p0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Setup Automated Invoice PDF Generation', 'Generate GST compliant invoices on successful orders', 'MEDIUM', 'TODO', '2026-11-25'),
@@ -75,7 +75,7 @@ ON CONFLICT DO NOTHING;
 -- 8. Insert Project Expenses
 INSERT INTO expenses (id, project_id, category, description, amount, expense_date, created_by) VALUES
   ('e0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'Infrastructure', 'Cloud VPS & PostgreSQL Database Hosting (6 Mo)', 4500.00, '2026-10-16', 'a0000000-0000-0000-0000-000000000001'),
-  ('e0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'Third-Party API', 'WhatsApp Business Messaging Credits Pack', 2200.00, '2026-10-20', 'a0000000-0000-0000-0000-000000000001'),
+  ('e0000000-0000-0000-0000-000000000002', 'p0000000-0000-0000-0000-000000000001', 'Third-Party API', 'WhatsApp Business Messaging Credits Pack', 2200.00, '2026-10-20', 'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000003', 'p0000000-0000-0000-0000-000000000002', 'Maps API', 'Google Maps Geocoding & Route Matrix API key budget', 3800.00, '2026-09-25', 'a0000000-0000-0000-0000-000000000001'),
   ('e0000000-0000-0000-0000-000000000004', 'p0000000-0000-0000-0000-000000000003', 'Domain & SSL', 'Premium luxury domain purchase zenithgrand.com', 1200.00, '2026-11-02', 'a0000000-0000-0000-0000-000000000001')
 ON CONFLICT DO NOTHING;
