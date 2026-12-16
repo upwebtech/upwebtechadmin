@@ -118,7 +118,7 @@ After applying migrations 01-09 in order, run `migrations/tests/security_regress
 Do not run the demo seed migration against a production database. Keep payment processing disabled until a separately reviewed payment design, webhook verification, reconciliation, and explicit launch approval are completed.
 
 
-Migration 09 creates a private `project-files` bucket with a 25 MB per-file limit and project-scoped object policies. Files are not publicly accessible; browser uploads must use keys shaped as `<project-uuid>/<auth-user-uuid>/<file-name>`. Apply the migration in Supabase before attempting uploads. The UI upload flow and metadata catalogue are still pending.
+Migration 09 creates a private `project-files` bucket with a 25 MB per-file limit and project-scoped object policies. Files are not publicly accessible; browser uploads must use keys shaped as `<project-uuid>/<auth-user-uuid>/<file-name>`. Apply the migration in Supabase before attempting uploads. The client project workspace and assigned worker task cards now include a private file panel for upload/list/download. Uploads enforce the bucket's 25 MB limit and MIME allowlist in the browser as well as the storage bucket; downloads use 60-second signed URLs. Apply migration 09 before using this panel. A dedicated file metadata catalogue, antivirus scanning, and admin-wide file moderation remain pending.
 
 ## Current implementation status
 
@@ -128,7 +128,7 @@ Migration 09 creates a private `project-files` bucket with a 25 MB per-file limi
 - Client pages only display records matching the selected client account.
 - Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
 - Live project views are available at `/admin/live-projects`, `/worker/live-projects`, and `/client/live-projects`; access is scoped by database RLS. Worker assignment uses the secure RPC in migration 07.
-- `/worker/tasks` reads assigned tasks from Supabase and supports start, block, progress notes, deliverable links, and review submission. `/admin/tasks` supports live task assignment and approve/request-changes review actions after migration 08. `/client/live-projects` reads task titles/status from a narrow client-safe view; worker notes, submission URLs, and admin feedback are not exposed to clients.
+- `/worker/tasks` reads assigned tasks from Supabase and supports start, block, progress notes, deliverable links, review submission, and project file upload/download. `/client/live-projects` includes the same private project file panel. Storage access remains enforced by migration 09 RLS policies; apply that migration before using uploads. `/admin/tasks` supports live task assignment and approve/request-changes review actions after migration 08. `/client/live-projects` reads task titles/status from a narrow client-safe view; worker notes, submission URLs, and admin feedback are not exposed to clients.
 - The current operational store still powers several legacy preview screens. It is not yet a complete production multi-user database.
 
 ## Production launch checklist
