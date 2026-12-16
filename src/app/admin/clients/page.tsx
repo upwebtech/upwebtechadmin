@@ -54,7 +54,7 @@ export default function ClientsPage() {
       companyName,
       contactName: contactName || companyName,
       email,
-      phone: phone || '+91 9876543210',
+      phone: phone || '',
       city,
       state,
       country: 'India',
@@ -72,7 +72,7 @@ export default function ClientsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -113,8 +113,15 @@ export default function ClientsPage() {
         </div>
       </div>
 
+      {/* Client overview */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Total clients</p><p className="mt-2 text-2xl font-bold text-white">{store.clients.length}</p><p className="mt-1 text-[11px] text-slate-500">All registered accounts</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Active clients</p><p className="mt-2 text-2xl font-bold text-emerald-300">{store.clients.filter((client) => client.status === 'ACTIVE').length}</p><p className="mt-1 text-[11px] text-slate-500">Currently active records</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Linked projects</p><p className="mt-2 text-2xl font-bold text-cyan-300">{store.projects.length}</p><p className="mt-1 text-[11px] text-slate-500">Across all client accounts</p></div>
+      </div>
+
       {/* Search & Filter Toolbar */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center gap-3">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex items-center gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -128,10 +135,10 @@ export default function ClientsPage() {
       </div>
 
       {/* Clients Table */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-sm">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950/70 text-slate-400 uppercase font-semibold border-b border-slate-800">
+            <thead className="bg-slate-950/80 text-slate-400 uppercase font-semibold border-b border-slate-800">
               <tr>
                 <th className="p-3.5">Company & Client</th>
                 <th className="p-3.5">Contact Person</th>
@@ -153,7 +160,7 @@ export default function ClientsPage() {
                 filteredClients.map((client) => {
                   const clientProjects = store.projects.filter((p) => p.clientId === client.id);
                   return (
-                    <tr key={client.id} className="hover:bg-slate-800/40 transition">
+                    <tr key={client.id} className="transition hover:bg-slate-800/40">
                       <td className="p-3.5 font-bold text-white">
                         <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
