@@ -110,14 +110,24 @@ ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
 
 -- Remove broad legacy policies if this migration is reapplied.
 DO $$
-DECLARE t TEXT;
+DECLARE policy_row RECORD;
 BEGIN
-  FOREACH t IN ARRAY ARRAY[
-    'users','clients','workers','services','projects','project_members','tasks',
-    'milestones','requirements','revisions','files','invoices','payments',
-    'expenses','messages','notifications','activity_logs'
-  ] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS "staff_full_access" ON public.%I', t);
+  FOR policy_row IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = ANY (ARRAY[
+        'users','clients','workers','services','projects','project_members','tasks',
+        'milestones','requirements','revisions','files','invoices','payments',
+        'expenses','messages','notifications','activity_logs'
+      ])
+  LOOP
+    EXECUTE format(
+      'DROP POLICY IF EXISTS %I ON %I.%I',
+      policy_row.policyname,
+      policy_row.schemaname,
+      policy_row.tablename
+    );
   END LOOP;
 END $$;
 
