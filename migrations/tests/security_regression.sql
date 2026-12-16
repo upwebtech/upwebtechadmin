@@ -55,6 +55,12 @@ BEGIN
     WHERE schemaname = 'public' AND tablename = 'tasks'
       AND policyname = 'tasks_worker_update_own' AND cmd = 'UPDATE'
   ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'tasks'
+      AND policyname = 'tasks_read_scope'
+      AND qual ILIKE '%assigned_worker_id%'
+      AND qual NOT ILIKE '%current_user_is_project_worker%'
+  ) OR NOT EXISTS (
     SELECT 1 FROM pg_trigger
     WHERE tgrelid = 'public.tasks'::regclass
       AND tgname = 'guard_task_workflow_update' AND NOT tgisinternal
