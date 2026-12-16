@@ -1,77 +1,14 @@
 'use client';
-
-import React from 'react';
-import Link from 'next/link';
-import { FolderKanban, ExternalLink, Calendar, CheckCircle2, ThumbsUp } from 'lucide-react';
-import { store } from '@/lib/db/store';
-import { useAuth } from '@/lib/auth/AuthContext';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-
-export default function ClientProjectsPage() {
-  const { user } = useAuth();
-  const currentClient =
-    store.clients.find((c) => c.email === user?.email) || store.clients[0];
-
-  const myProjects = store.projects.filter((p) => p.clientId === currentClient?.id);
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-          My Websites &amp; Applications
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Review project development progress, staging previews, and deliverables
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {myProjects.map((p) => (
-          <div
-            key={p.id}
-            className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 hover:border-slate-700 transition"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono text-cyan-400">{p.projectCode}</span>
-                <h3 className="text-base font-bold text-white mt-0.5">{p.name}</h3>
-                <p className="text-xs text-slate-400 mt-1">{p.description}</p>
-              </div>
-              <StatusBadge status={p.status} />
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between text-xs">
-              <span className="text-slate-400">Target Launch Date:</span>
-              <strong className="text-white">{p.deadline || 'December 2026'}</strong>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between">
-              {p.stagingUrl ? (
-                <Link
-                  href={p.stagingUrl}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-sm"
-                >
-                  <span>Preview Website</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </Link>
-              ) : (
-                <span className="text-xs text-slate-400 italic">Staging link generating...</span>
-              )}
-
-              <button
-                onClick={() => {
-                  store.updateProject(p.id, { status: 'APPROVED' });
-                  alert('Milestone approved! The team has been notified.');
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600 hover:text-white text-emerald-400 text-xs font-bold border border-slate-700 transition"
-              >
-                <ThumbsUp className="w-3.5 h-3.5" />
-                <span>Approve</span>
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+import React,{useCallback,useEffect,useState} from 'react';
+import {RefreshCw,ExternalLink,MessageSquare,CheckCircle2} from 'lucide-react';
+import {useAuth} from '@/lib/auth/AuthContext';import {supabase} from '@/lib/db/supabase';
+type Project={id:string;project_code:string;name:string;description:string|null;status:string;deadline:string|null;staging_url:string|null};type Task={id:string;project_id:string;title:string;description:string|null;status:string;deadline:string|null};type Revision={id:string;project_id:string;description:string;status:string;created_at:string};
+export default function ClientProjectsPage(){const {user}=useAuth();const [projects,setProjects]=useState<Project[]>([]),[tasks,setTasks]=useState<Task[]>([]),[revisions,setRevisions]=useState<Revision[]>([]),[drafts,setDrafts]=useState<Record<string,string>>({}),[busy,setBusy]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const load=useCallback(async()=>{if(!supabase||!user){setLoading(false);return;}setLoading(true);setError('');const {data:c,error:ce}=await supabase.from('clients').select('id').eq('user_id',user.id).single();if(ce||!c){setError('Client profile is not linked to this login. Contact admin.');setLoading(false);return;}const {data:p,error:pe}=await supabase.from('projects').select('id,project_code,name,description,status,deadline,staging_url').eq('client_id',c.id).order('created_at',{ascending:false});if(pe){setError(pe.message);setLoading(false);return;}const ids=(p||[]).map(x=>x.id);setProjects((p||[]) as Project[]);if(ids.length){const [t,r]=await Promise.all([supabase.from('tasks').select('id,project_id,title,description,status,deadline').in('project_id',ids).order('created_at'),supabase.from('revisions').select('id,project_id,description,status,created_at').in('project_id',ids).order('created_at',{ascending:false})]);if(t.error||r.error)setError(t.error?.message||r.error?.message||'Could not load project details.');setTasks((t.data||[]) as Task[]);setRevisions((r.data||[]) as Revision[]);}else{setTasks([]);setRevisions([]);}setLoading(false);},[user]);
+ // Async Supabase loading updates state after the request resolves.
+ // eslint-disable-next-line react-hooks/set-state-in-effect
+ useEffect(()=>{void load();},[load]);
+ async function approve(t:Task){if(!supabase)return;setBusy(t.id);setError('');const {error:e}=await supabase.rpc('client_approve_review_task',{p_task_id:t.id});if(e)setError(e.message);else{setNotice('Delivery approved.');await load();}setBusy('');}
+ async function revise(t:Task){if(!supabase)return;const d=(drafts[t.id]||'').trim();if(d.length<5){setError('Please describe the requested changes in at least 5 characters.');return;}setBusy(t.id);setError('');const {error:e}=await supabase.rpc('client_request_task_revision',{p_task_id:t.id,p_description:d});if(e)setError(e.message);else{setNotice('Revision request sent.');setDrafts(s=>({...s,[t.id]:''}));await load();}setBusy('');}
+ return <div className="mx-auto max-w-6xl space-y-6"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-cyan-400">Client portal</p><h1 className="mt-1 text-2xl font-black text-white">My projects & deliveries</h1><p className="text-sm text-slate-400">Track work, approve submissions or request changes.</p></div><button onClick={()=>void load()} className="rounded-xl border border-slate-700 p-3 text-white"><RefreshCw/></button></div>{error&&<p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}{notice&&<p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</p>}{loading?<p className="py-10 text-center text-slate-400">Loading…</p>:projects.length===0?<p className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center text-slate-400">No projects linked to your account.</p>:projects.map(p=><section key={p.id} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5"><div className="flex justify-between gap-3"><div><p className="font-mono text-xs text-cyan-400">{p.project_code}</p><h2 className="text-lg font-bold text-white">{p.name}</h2><p className="text-sm text-slate-400">{p.description}</p></div><span className="text-xs text-cyan-300">{p.status}</span></div><div className="flex gap-4 text-xs text-slate-400"><span>Deadline: {p.deadline||'Not set'}</span>{p.staging_url&&<a href={p.staging_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-cyan-300">Preview <ExternalLink className="h-3 w-3"/></a>}</div>{tasks.filter(t=>t.project_id===p.id).map(t=><article key={t.id} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4"><div className="flex justify-between gap-2"><div><h3 className="font-semibold text-white">{t.title}</h3><p className="text-xs text-slate-400">{t.description}</p></div><span className="text-xs text-cyan-300">{t.status}</span></div>{t.status==='IN_REVIEW'&&<div className="space-y-2"><textarea rows={2} value={drafts[t.id]||''} onChange={e=>setDrafts(s=>({...s,[t.id]:e.target.value}))} placeholder="Describe changes if requesting a revision" className="w-full rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-white"/><div className="flex flex-wrap gap-2"><button disabled={busy===t.id} onClick={()=>void approve(t)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white"><CheckCircle2/> Approve</button><button disabled={busy===t.id} onClick={()=>void revise(t)} className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300"><MessageSquare/> Request revision</button></div></div>}</article>)}<div className="border-t border-slate-800 pt-3"><p className="mb-2 text-xs font-semibold text-slate-300">Revision history</p>{revisions.filter(r=>r.project_id===p.id).map(r=><div key={r.id} className="mb-2 rounded-lg bg-slate-950 p-3 text-xs text-slate-300">{r.description}<p className="mt-1 text-slate-500">{r.status} · {new Date(r.created_at).toLocaleDateString()}</p></div>)}</div></section>)}</div>;
 }

@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, phase-3-database-rls-isolation, phase-4-client-project-requests, phase-5-worker-assignment-delivery]
+    branches: [main, phase-3-database-rls-isolation, phase-4-client-project-requests, phase-5-worker-assignment-delivery, phase-6-task-delivery-revisions]
   push:
     branches: [main, phase-2-secure-auth-foundation, phase-3-database-rls-isolation, phase-4-client-project-requests, phase-5-worker-assignment-delivery]
 
