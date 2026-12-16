@@ -8,58 +8,56 @@ interface AuthContextType {
   user: User | null;
   role: UserRole;
   isAuthenticated: boolean;
+  isReady: boolean;
   loginAs: (role: UserRole, userEmail?: string) => void;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const SESSION_KEY = 'up_web_tech_role';
+const VALID_ROLES: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'WORKER', 'CLIENT'];
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    // Default to Super Admin for quick preview or restore from sessionStorage
-    const savedRole = (sessionStorage.getItem('up_web_tech_role') as UserRole) || 'SUPER_ADMIN';
-    const targetUser = store.users.find((u) => u.role === savedRole) || store.users[0];
-    setUser(targetUser);
+    // Restore an explicitly selected demo persona only. Never silently sign in as admin.
+    const savedRole = sessionStorage.getItem(SESSION_KEY) as UserRole | null;
+    if (savedRole && VALID_ROLES.includes(savedRole)) {
+      const savedUser = store.users.find((candidate) => candidate.role === savedRole && candidate.status === 'ACTIVE');
+      if (savedUser) setUser(savedUser);
+      else sessionStorage.removeItem(SESSION_KEY);
+    }
+    setIsReady(true);
   }, []);
 
   const loginAs = (targetRole: UserRole, userEmail?: string) => {
-    let matchedUser = userEmail
-      ? store.users.find((u) => u.email === userEmail)
-      : store.users.find((u) => u.role === targetRole);
+    const matchedUser = store.users.find((candidate) =>
+      candidate.status === 'ACTIVE' &&
+      (userEmail ? candidate.email.toLowerCase() === userEmail.toLowerCase() : candidate.role === targetRole)
+    );
 
-    if (!matchedUser) {
-      matchedUser = {
-        id: `u-${Date.now()}`,
-        email: `${targetRole.toLowerCase()}@upwebtech.com`,
-        fullName: targetRole === 'CLIENT' ? 'Client User' : targetRole === 'WORKER' ? 'Developer' : 'Admin User',
-        role: targetRole,
-        status: 'ACTIVE',
-        createdAt: '2026-01-01',
-        updatedAt: '2026-01-01',
-      };
-    }
-
-    sessionStorage.setItem('up_web_tech_role', targetRole);
+    // Demo access must map to a seeded account; never manufacture an identity.
+    if (!matchedUser || matchedUser.role !== targetRole) return;
+    sessionStorage.setItem(SESSION_KEY, targetRole);
     setUser(matchedUser);
   };
 
   const logout = () => {
-    sessionStorage.removeItem('up_web_tech_role');
-    loginAs('SUPER_ADMIN');
+    sessionStorage.removeItem(SESSION_KEY);
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        role: user?.role || 'SUPER_ADMIN',
-        isAuthenticated: !!user,
-        loginAs,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={{
+      user,
+      role: user?.role || 'CLIENT',
+      isAuthenticated: !!user,
+      isReady,
+      loginAs,
+      logout,
+    }}>
       {children}
     </AuthContext.Provider>
   );
@@ -67,8 +65,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
