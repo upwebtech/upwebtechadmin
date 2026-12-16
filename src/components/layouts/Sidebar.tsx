@@ -31,11 +31,11 @@ export const Sidebar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    void loadUnreadCount();
+    const initialLoad = window.setTimeout(() => { void loadUnreadCount(); }, 0);
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    if (!supabase) return () => window.clearTimeout(initialLoad);
     const { data: listener } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { void loadUnreadCount(); }, 0); });
-    return () => listener.subscription.unsubscribe();
+    return () => { window.clearTimeout(initialLoad); listener.subscription.unsubscribe(); };
   }, [loadUnreadCount, pathname]);
 
   const adminNav = [
