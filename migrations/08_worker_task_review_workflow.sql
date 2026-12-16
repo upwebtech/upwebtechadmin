@@ -135,7 +135,6 @@ CREATE POLICY tasks_read_scope ON public.tasks
       WHERE user_id = public.current_app_profile_id()
         AND status = 'ACTIVE'
     )
-    OR public.current_user_is_project_worker(project_id)
   );
 
 CREATE OR REPLACE VIEW public.client_task_progress
