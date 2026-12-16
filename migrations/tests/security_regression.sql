@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-08.
+-- Run in Supabase SQL Editor AFTER migrations 01-09.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -78,6 +78,26 @@ BEGIN
     RAISE EXCEPTION 'Client-safe task progress view is missing or exposes internal fields';
   END IF;
 
+  -- Private project storage must exist with scoped object policies and no public access.
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.buckets
+    WHERE id = 'project-files' AND public = FALSE AND file_size_limit = 26214400
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname = 'project_files_read_scope' AND cmd = 'SELECT'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname = 'project_files_insert_scope' AND cmd = 'INSERT'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'storage' AND tablename = 'objects'
+      AND policyname = 'project_files_delete_own_or_staff' AND cmd = 'DELETE'
+  ) OR has_function_privilege('anon', 'public.can_access_project_files(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Private project storage bucket or scoped access policies are incomplete';
+  END IF;
+
   -- Browser roles must not have a policy that permits payment mutations.
   SELECT COALESCE(array_agg(policyname), ARRAY[]::TEXT[])
   INTO unsafe_payment_policies
@@ -136,6 +156,6 @@ BEGIN
     RAISE EXCEPTION 'Authenticated profile helper functions are missing';
   END IF;
 
-  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, payment lock, and privileged RPC configuration.';
+  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, private storage scope, payment lock, and privileged RPC configuration.';
 END;
 $$;
