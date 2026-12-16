@@ -86,7 +86,7 @@ The platform comes pre-seeded with realistic records for instant testing:
 | **Client** | Sneha Reddy | `sneha@nexalogistics.com` | Nexa Logistics (Fleet Tracking SaaS) |
 | **Client** | Rohit Khanna | `rohit@zenithhospitality.com` | Zenith Grand Hotel (Luxury Resort Site) |
 
-*Use the instant role switcher in the sidebar to toggle between Admin, Worker, and Client views in real-time.*
+**Important:** These are preview personas only. The current role selector is a demo convenience, not password-based authentication. Workspace routes now require an explicitly selected active demo persona and no longer silently open as Super Admin. Do not expose this preview build to real client data until Supabase Auth, server-side authorization, and database Row Level Security policies are configured.
 
 ---
 
@@ -102,3 +102,16 @@ To connect to a live Supabase PostgreSQL database:
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJh...
    ```
+
+
+## Current implementation status
+
+- Admin, Worker, and Client workspaces are separate and protected by role checks in the UI.
+- Demo persona selection is explicit; there is no automatic Super Admin session.
+- Client pages only display records matching the selected client account.
+- Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
+- The current operational store persists preview data in the browser. It is not a production multi-user database.
+
+## Production launch checklist
+
+Before onboarding real users, configure Supabase Auth and user profiles, enforce authorization with PostgreSQL Row Level Security (RLS), move business data access behind trusted server-side operations, add audit logging and backups, and run a complete production build/security review. Never place a Supabase service-role key in a `NEXT_PUBLIC_*` variable.
