@@ -44,6 +44,7 @@ export default function SettingsPage() {
           <Logo size="md" />
         </div>
 
+        <p className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-300">Demo settings screen: saving currently shows a preview confirmation only. Persistent company settings are not connected to the database yet.</p>
         <form onSubmit={handleSave} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
