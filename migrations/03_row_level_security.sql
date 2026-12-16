@@ -150,12 +150,14 @@ using ((select public.can_access_upwt_project(project_id)));
 create policy tasks_worker_update_assigned on public.tasks
 for update to authenticated
 using (
-  assigned_worker_id in (
+  (select public.can_access_upwt_project(project_id))
+  and assigned_worker_id in (
     select w.id from public.workers w where w.user_id = (select auth.uid())
   )
 )
 with check (
-  assigned_worker_id in (
+  (select public.can_access_upwt_project(project_id))
+  and assigned_worker_id in (
     select w.id from public.workers w where w.user_id = (select auth.uid())
   )
 );
