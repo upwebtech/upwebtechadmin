@@ -96,7 +96,7 @@ To connect to a live Supabase PostgreSQL database:
 1. Create a free project on [Supabase](https://supabase.com).
 2. Open the **SQL Editor** in Supabase and paste the contents of:
    - `migrations/01_initial_schema.sql` (Creates all tables, foreign keys, and indexes)
-   - `migrations/02_seed_data.sql` (Populates initial business records)\n   - `migrations/03_supabase_auth_rls.sql` (Links Supabase Auth users to app profiles and enables scoped RLS policies)
+   - `migrations/02_seed_data.sql` (Populates initial business records)\n   - `migrations/03_supabase_auth_rls.sql` (Links Supabase Auth users to app profiles and enables scoped RLS policies)\n   - `migrations/04_service_requests.sql` (Adds private client work-request intake and staff review policies)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
