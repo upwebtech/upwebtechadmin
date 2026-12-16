@@ -127,5 +127,8 @@ USING (
   )
 );
 
+REVOKE ALL ON FUNCTION public.can_access_project_files(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_access_project_files(UUID) TO authenticated;
+
 COMMENT ON FUNCTION public.can_access_project_files(UUID) IS
   'Checks staff, owning client, assigned worker task, or project-assigned worker access for private project storage.';
