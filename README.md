@@ -105,6 +105,7 @@ To connect to a live Supabase PostgreSQL database:
    - `migrations/08_worker_task_review_workflow.sql` (Worker task updates, deliverable submission, admin approval/change requests, and a client-safe progress view)
    - `migrations/09_private_project_file_storage.sql` (Private 25 MB project-files bucket with client/assigned-worker/staff access policies)
    - `migrations/10_project_messaging.sql` (Project conversation access limited to owning clients, assigned active workers, and staff)
+   - `migrations/11_project_message_notifications.sql` (Creates in-app notifications for other project participants when a message is sent)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
@@ -114,12 +115,12 @@ To connect to a live Supabase PostgreSQL database:
 
 ### Database security verification
 
-After applying migrations 01-10 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
+After applying migrations 01-11 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
 
 Do not run the demo seed migration against a production database. Keep payment processing disabled until a separately reviewed payment design, webhook verification, reconciliation, and explicit launch approval are completed.
 
 
-Migration 09 creates a private `project-files` bucket with a 25 MB per-file limit and project-scoped object policies. Files are not publicly accessible; browser uploads must use keys shaped as `<project-uuid>/<auth-user-uuid>/<file-name>`. Apply the migration in Supabase before attempting uploads. The client project workspace and assigned worker task cards now include a private file panel for upload/list/download. Uploads enforce the bucket's 25 MB limit and MIME allowlist in the browser as well as the storage bucket; downloads use 60-second signed URLs. Apply migration 09 before using this panel. Apply migration 10 to enable the secure project messaging pages. A dedicated file metadata catalogue, antivirus scanning, and admin-wide file moderation remain pending.
+Migration 09 creates a private `project-files` bucket with a 25 MB per-file limit and project-scoped object policies. Files are not publicly accessible; browser uploads must use keys shaped as `<project-uuid>/<auth-user-uuid>/<file-name>`. Apply the migration in Supabase before attempting uploads. The client project workspace and assigned worker task cards now include a private file panel for upload/list/download. Uploads enforce the bucket's 25 MB limit and MIME allowlist in the browser as well as the storage bucket; downloads use 60-second signed URLs. Apply migration 09 before using this panel. Apply migrations 10 and 11 to enable secure project messaging and in-app message notifications. A dedicated file metadata catalogue, antivirus scanning, and admin-wide file moderation remain pending.
 
 ## Current implementation status
 
@@ -129,7 +130,7 @@ Migration 09 creates a private `project-files` bucket with a 25 MB per-file limi
 - Client pages only display records matching the selected client account.
 - Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
 - Live project views are available at `/admin/live-projects`, `/worker/live-projects`, and `/client/live-projects`; access is scoped by database RLS. Worker assignment uses the secure RPC in migration 07.
-- `/admin/messages`, `/client/messages`, and `/worker/messages` share a project-wise conversation UI. Migration 10 scopes reads and sends to project participants and limits message text to 5,000 characters. Attachments and real-time notifications are not enabled yet.
+- `/admin/messages`, `/client/messages`, and `/worker/messages` share a project-wise conversation UI. Migration 10 scopes reads and sends to project participants and limits message text to 5,000 characters. Migration 11 creates in-app notifications for other participants. Attachments, email/SMS, and real-time push are not enabled yet.
 - `/worker/tasks` reads assigned tasks from Supabase and supports start, block, progress notes, deliverable links, review submission, and project file upload/download. `/client/live-projects` includes the same private project file panel. Storage access remains enforced by migration 09 RLS policies; apply that migration before using uploads. `/admin/tasks` supports live task assignment and approve/request-changes review actions after migration 08. `/client/live-projects` reads task titles/status from a narrow client-safe view; worker notes, submission URLs, and admin feedback are not exposed to clients.
 - The current operational store still powers several legacy preview screens. It is not yet a complete production multi-user database.
 
