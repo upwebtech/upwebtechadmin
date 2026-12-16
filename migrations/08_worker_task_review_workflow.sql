@@ -46,8 +46,9 @@ CREATE POLICY tasks_worker_update_own ON public.tasks
 
 -- Prevent workers from changing assignment, project, review fields or timestamps.
 REVOKE UPDATE ON public.tasks FROM anon, authenticated;
-GRANT UPDATE (status, worker_notes, submission_url)
-  ON public.tasks TO authenticated;
+-- RLS limits which rows workers can update; the trigger below limits which
+-- columns/values they can change. Staff retain the ability to review tasks.
+GRANT UPDATE ON public.tasks TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.guard_task_workflow_update()
 RETURNS TRIGGER
@@ -65,7 +66,9 @@ BEGIN
       RAISE EXCEPTION 'You can update only tasks assigned to your active worker account';
     END IF;
 
-    IF NEW.project_id IS DISTINCT FROM OLD.project_id
+    IF NEW.id IS DISTINCT FROM OLD.id
+       OR NEW.created_at IS DISTINCT FROM OLD.created_at
+       OR NEW.project_id IS DISTINCT FROM OLD.project_id
        OR NEW.assigned_worker_id IS DISTINCT FROM OLD.assigned_worker_id
        OR NEW.title IS DISTINCT FROM OLD.title
        OR NEW.description IS DISTINCT FROM OLD.description
