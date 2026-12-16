@@ -30,7 +30,7 @@ export default function ClientDashboardPage() {
 
   // Find matching client record or default to Apollo Retail
   const currentClient =
-    store.clients.find((c) => c.email === user?.email) || store.clients[0];
+    store.clients.find((c) => c.email.toLowerCase() === user?.email?.toLowerCase());
 
   const myProjects = store.projects.filter((p) => p.clientId === currentClient?.id);
   const myInvoices = store.invoices.filter((i) => i.clientId === currentClient?.id);
@@ -50,14 +50,14 @@ export default function ClientDashboardPage() {
   const handleApproveWork = () => {
     if (activeProject) {
       store.updateProject(activeProject.id, { status: 'APPROVED' });
-      store.logActivity(currentClient.contactName, 'CLIENT_APPROVE', 'Project', activeProject.id, `Client approved project deliverable: ${activeProject.name}`);
+      store.logActivity(currentClient?.contactName || user?.fullName || 'Client', 'CLIENT_APPROVE', 'Project', activeProject.id, `Client approved project deliverable: ${activeProject.name}`);
     }
   };
 
   const handleSendFeedback = (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackText) return;
-    store.logActivity(currentClient.contactName, 'CLIENT_FEEDBACK', 'Project', activeProject?.id || '', `Client feedback: "${feedbackText}"`);
+    store.logActivity(currentClient?.contactName || user?.fullName || 'Client', 'CLIENT_FEEDBACK', 'Project', activeProject?.id || '', `Client feedback: "${feedbackText}"`);
     setFeedbackSent(true);
     setFeedbackText('');
     setTimeout(() => setFeedbackSent(false), 4000);
