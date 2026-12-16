@@ -26,7 +26,7 @@ export default function ActivityLogsPage() {
         <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
           System Activity &amp; Audit Trail
           <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
-            Immutable Log
+            Demo Activity Log
           </span>
         </h1>
         <p className="text-xs text-slate-400 mt-1">
@@ -73,6 +73,7 @@ export default function ActivityLogsPage() {
                   <td className="p-3.5 text-white">{log.description}</td>
                 </tr>
               ))}
+              {filteredLogs.length === 0 && <tr><td colSpan={5} className="p-10 text-center"><p className="font-semibold text-white">No activity events found</p><p className="mt-1 text-xs text-slate-400">Try a different search term or check back after platform activity.</p></td></tr>}
             </tbody>
           </table>
         </div>
