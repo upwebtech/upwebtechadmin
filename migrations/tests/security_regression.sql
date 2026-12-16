@@ -1,0 +1,90 @@
+-- UP Web Tech
+-- Read-only production security regression checks.
+-- Run in Supabase SQL Editor AFTER migrations 01-07.
+-- This script makes no schema or data changes. It raises an exception on failure.
+
+DO $$
+DECLARE
+  required_tables TEXT[] := ARRAY[
+    'users', 'clients', 'workers', 'services', 'projects', 'project_members',
+    'tasks', 'milestones', 'requirements', 'revisions', 'files', 'invoices',
+    'payments', 'expenses', 'messages', 'notifications', 'activity_logs',
+    'service_requests'
+  ];
+  table_name TEXT;
+  missing_tables TEXT[] := ARRAY[]::TEXT[];
+  insecure_tables TEXT[] := ARRAY[]::TEXT[];
+  unsafe_payment_policies TEXT[] := ARRAY[]::TEXT[];
+  unsafe_functions TEXT[] := ARRAY[]::TEXT[];
+  function_name TEXT;
+  function_oid REGPROCEDURE;
+  function_config TEXT[];
+BEGIN
+  -- Every operational table must exist and have RLS enabled.
+  FOREACH table_name IN ARRAY required_tables LOOP
+    IF to_regclass(format('public.%I', table_name)) IS NULL THEN
+      missing_tables := array_append(missing_tables, table_name);
+    ELSIF NOT EXISTS (
+      SELECT 1
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public'
+        AND c.relname = table_name
+        AND c.relrowsecurity
+    ) THEN
+      insecure_tables := array_append(insecure_tables, table_name);
+    END IF;
+  END LOOP;
+
+  IF cardinality(missing_tables) > 0 THEN
+    RAISE EXCEPTION 'Missing required tables: %', array_to_string(missing_tables, ', ');
+  END IF;
+
+  IF cardinality(insecure_tables) > 0 THEN
+    RAISE EXCEPTION 'RLS is not enabled on: %', array_to_string(insecure_tables, ', ');
+  END IF;
+
+  -- Browser roles must not have a policy that permits payment mutations.
+  SELECT COALESCE(array_agg(policyname), ARRAY[]::TEXT[])
+  INTO unsafe_payment_policies
+  FROM pg_policies
+  WHERE schemaname = 'public'
+    AND tablename = 'payments'
+    AND cmd IN ('INSERT', 'UPDATE', 'DELETE', 'ALL')
+    AND roles && ARRAY['anon', 'authenticated']::name[];
+
+  IF cardinality(unsafe_payment_policies) > 0 THEN
+    RAISE EXCEPTION 'Unexpected browser payment write policies: %',
+      array_to_string(unsafe_payment_policies, ', ');
+  END IF;
+
+  -- Critical privileged RPCs must be SECURITY DEFINER with a pinned search_path.
+  FOREACH function_name IN ARRAY ARRAY[
+    'assign_project_worker(uuid,uuid)',
+    'convert_service_request_to_project(uuid)'
+  ] LOOP
+    function_oid := to_regprocedure('public.' || function_name);
+    IF function_oid IS NULL THEN
+      RAISE EXCEPTION 'Required privileged function is missing: %', function_name;
+    END IF;
+
+    SELECT proconfig INTO function_config
+    FROM pg_proc
+    WHERE oid = function_oid
+      AND prosecdef;
+
+    IF function_config IS NULL OR NOT ('search_path=public' = ANY(function_config)) THEN
+      RAISE EXCEPTION 'Function must be SECURITY DEFINER with search_path=public: %',
+        function_name;
+    END IF;
+  END LOOP;
+
+  -- The role lookup must be derived from the authenticated profile, not user metadata.
+  IF to_regprocedure('public.current_app_role()') IS NULL
+     OR to_regprocedure('public.current_app_profile_id()') IS NULL THEN
+    RAISE EXCEPTION 'Authenticated profile helper functions are missing';
+  END IF;
+
+  RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, payment lock, and privileged RPC configuration.';
+END;
+$$;
