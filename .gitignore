@@ -1,1 +1,19 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+.vercel/
+
+# Local environment files (keep the documented template)
+.env*
+!.env.example
+
+# TypeScript and package-manager logs
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
