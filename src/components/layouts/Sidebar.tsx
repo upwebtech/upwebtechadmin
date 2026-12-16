@@ -3,6 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import {
   LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
@@ -16,6 +18,25 @@ export const Sidebar: React.FC = () => {
   const pathname = usePathname();
   const { role, user, loginAs, logout } = useAuth();
   const { isMobileSidebarOpen, closeMobileSidebar } = useNav();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const loadUnreadCount = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) { setUnreadCount(0); return; }
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) { setUnreadCount(0); return; }
+    const { data: profile } = await supabase.from('users').select('id').eq('auth_user_id', auth.user.id).maybeSingle();
+    if (!profile?.id) { setUnreadCount(0); return; }
+    const { count, error } = await supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).eq('is_read', false);
+    if (!error) setUnreadCount(count || 0);
+  }, []);
+
+  useEffect(() => {
+    void loadUnreadCount();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const { data: listener } = supabase.auth.onAuthStateChange(() => { window.setTimeout(() => { void loadUnreadCount(); }, 0); });
+    return () => listener.subscription.unsubscribe();
+  }, [loadUnreadCount, pathname]);
 
   const adminNav = [
     { name: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -109,6 +130,7 @@ export const Sidebar: React.FC = () => {
             >
               <Icon className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-sky-300' : 'text-slate-500 group-hover:text-slate-300'}`} />
               <span className="flex-1">{item.name}</span>
+              {item.href.endsWith('/notifications') && unreadCount > 0 && <span aria-label={unreadCount + ' unread notifications'} className="min-w-5 rounded-full bg-cyan-400 px-1.5 py-0.5 text-center text-[9px] font-black text-slate-950">{unreadCount > 99 ? '99+' : unreadCount}</span>}
               {active && <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />}
             </Link>
           );
