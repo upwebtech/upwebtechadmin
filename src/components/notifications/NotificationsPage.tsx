@@ -27,7 +27,10 @@ export default function NotificationsPage() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const markRead = async (id: string) => {
     const supabase = getSupabaseBrowserClient();
