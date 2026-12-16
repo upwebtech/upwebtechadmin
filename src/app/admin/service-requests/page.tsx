@@ -16,7 +16,7 @@ type RequestRow = {
   clients: { company_name: string; contact_name: string; email: string } | null;
 };
 
-const statuses = ['SUBMITTED', 'REVIEWING', 'QUOTED', 'ACCEPTED', 'DECLINED', 'CONVERTED'];
+const statuses = ['SUBMITTED', 'REVIEWING', 'QUOTED', 'ACCEPTED', 'DECLINED'];
 
 export default function AdminServiceRequestsPage() {
   const [requests, setRequests] = useState<RequestRow[]>([]);
