@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt,
+  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
   LogOut, Layers, Bell, ExternalLink, X, ShieldCheck, Sparkles,
 } from 'lucide-react';
@@ -44,6 +44,7 @@ export const Sidebar: React.FC = () => {
   const clientNav = [
     { name: 'My workspace', href: '/client/dashboard', icon: LayoutDashboard },
     { name: 'Projects', href: '/client/projects', icon: FolderKanban },
+    { name: 'Request a service', href: '/client/requests', icon: ClipboardList },
     { name: 'Invoices & receipts', href: '/client/invoices', icon: Receipt },
     { name: 'Updates & notices', href: '/client/notices', icon: Bell },
     { name: 'Live preview', href: '/staging/apollo-retail', icon: ExternalLink },
