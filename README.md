@@ -101,6 +101,7 @@ To connect to a live Supabase PostgreSQL database:
    - `migrations/04_service_requests.sql` (Adds private client work-request intake and staff review policies)
    - `migrations/05_super_admin_user_management.sql` (Restricts user and role changes to SUPER_ADMIN)
    - `migrations/06_service_request_project_conversion.sql` (Converts accepted requests into projects)
+   - `migrations/07_project_worker_assignment.sql` (Securely assigns projects to linked worker accounts)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
@@ -115,7 +116,8 @@ To connect to a live Supabase PostgreSQL database:
 - Demo persona selection is explicit; there is no automatic Super Admin session.
 - Client pages only display records matching the selected client account.
 - Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
-- The current operational store persists preview data in the browser. It is not a production multi-user database.
+- Live project views are available at `/admin/live-projects`, `/worker/live-projects`, and `/client/live-projects`; access is scoped by database RLS. Worker assignment uses the secure RPC in migration 07.
+- The current operational store still powers several legacy preview screens. It is not yet a complete production multi-user database.
 
 ## Production launch checklist
 
