@@ -14,7 +14,7 @@ AS $
 DECLARE
   previous_worker_id UUID;
 BEGIN
-  IF public.current_app_role() NOT IN ('SUPER_ADMIN', 'ADMIN') THEN
+  IF COALESCE(public.current_app_role()::TEXT, '') NOT IN ('SUPER_ADMIN', 'ADMIN') THEN
     RAISE EXCEPTION 'Only staff can assign project workers';
   END IF;
 
