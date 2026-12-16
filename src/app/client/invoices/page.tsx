@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Receipt, CheckCircle2, Download } from 'lucide-react';
+import { Receipt, CheckCircle2, Download, Lock } from 'lucide-react';
 import { store } from '@/lib/db/store';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -9,7 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 export default function ClientInvoicesPage() {
   const { user } = useAuth();
   const currentClient =
-    store.clients.find((c) => c.email === user?.email) || store.clients[0];
+    store.clients.find((c) => c.email.toLowerCase() === user?.email?.toLowerCase());
 
   const myInvoices = store.invoices.filter((i) => i.clientId === currentClient?.id);
 
@@ -20,7 +20,7 @@ export default function ClientInvoicesPage() {
           Billing &amp; Payment History
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          Review GST compliant invoices, payment receipts, and settlement dates
+          Review your GST invoices and receipts. Online payment is currently locked.
         </p>
       </div>
 
