@@ -17,7 +17,7 @@ DECLARE
   new_project_id UUID;
   new_project_code TEXT;
 BEGIN
-  IF public.current_app_role() NOT IN ('SUPER_ADMIN', 'ADMIN') THEN
+  IF COALESCE(public.current_app_role()::TEXT, '') NOT IN ('SUPER_ADMIN', 'ADMIN') THEN
     RAISE EXCEPTION 'Only staff can convert service requests';
   END IF;
 
