@@ -102,6 +102,7 @@ To connect to a live Supabase PostgreSQL database:
    - `migrations/05_super_admin_user_management.sql` (Restricts user and role changes to SUPER_ADMIN)
    - `migrations/06_service_request_project_conversion.sql` (Converts accepted requests into projects)
    - `migrations/07_project_worker_assignment.sql` (Securely assigns projects to linked worker accounts)
+   - `migrations/08_worker_task_review_workflow.sql` (Worker task updates, deliverable submission, and admin approval/change requests)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
@@ -111,7 +112,7 @@ To connect to a live Supabase PostgreSQL database:
 
 ### Database security verification
 
-After applying migrations 01-07 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
+After applying migrations 01-08 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
 
 Do not run the demo seed migration against a production database. Keep payment processing disabled until a separately reviewed payment design, webhook verification, reconciliation, and explicit launch approval are completed.
 
@@ -124,6 +125,7 @@ Do not run the demo seed migration against a production database. Keep payment p
 - Client pages only display records matching the selected client account.
 - Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
 - Live project views are available at `/admin/live-projects`, `/worker/live-projects`, and `/client/live-projects`; access is scoped by database RLS. Worker assignment uses the secure RPC in migration 07.
+- `/worker/tasks` reads assigned tasks from Supabase and supports start, block, progress notes, deliverable links, and review submission. `/admin/tasks` supports live task assignment and approve/request-changes review actions after migration 08.
 - The current operational store still powers several legacy preview screens. It is not yet a complete production multi-user database.
 
 ## Production launch checklist
