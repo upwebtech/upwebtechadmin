@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt,
+  LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
   LogOut, Layers, Bell, ExternalLink, X, ShieldCheck, Sparkles,
 } from 'lucide-react';
@@ -22,6 +22,7 @@ export const Sidebar: React.FC = () => {
     { name: 'Clients', href: '/admin/clients', icon: Users },
     { name: 'Team members', href: '/admin/workers', icon: UserCheck },
     { name: 'Projects', href: '/admin/projects', icon: FolderKanban },
+    { name: 'Incoming requests', href: '/admin/requests', icon: ClipboardList },
     { name: 'Tasks & delivery', href: '/admin/tasks', icon: CheckSquare },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
     { name: 'Staging previews', href: '/staging/apollo-retail', icon: ExternalLink },
@@ -44,6 +45,7 @@ export const Sidebar: React.FC = () => {
   const clientNav = [
     { name: 'My workspace', href: '/client/dashboard', icon: LayoutDashboard },
     { name: 'Projects', href: '/client/projects', icon: FolderKanban },
+    { name: 'Request new work', href: '/client/request', icon: ClipboardList },
     { name: 'Invoices & receipts', href: '/client/invoices', icon: Receipt },
     { name: 'Updates & notices', href: '/client/notices', icon: Bell },
     { name: 'Live preview', href: '/staging/apollo-retail', icon: ExternalLink },
