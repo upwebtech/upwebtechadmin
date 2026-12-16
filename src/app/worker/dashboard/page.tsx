@@ -54,10 +54,10 @@ export default function WorkerDashboardPage() {
       interval = setInterval(() => {
         setTimerSeconds((sec) => sec + 1);
       }, 1000);
-    } else {
-      clearInterval(interval);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval !== null) clearInterval(interval);
+    };
   }, [isTimerRunning]);
 
   const currentWorker =
