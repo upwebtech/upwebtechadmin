@@ -79,7 +79,7 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.project_members pm
@@ -87,7 +87,7 @@ AS $
     WHERE pm.project_id = target_project_id
       AND w.user_id = public.current_app_profile_id()
   );
-$;
+$$
 
 -- Enable RLS on every table containing operational or customer data.
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
