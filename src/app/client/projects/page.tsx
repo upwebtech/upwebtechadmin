@@ -15,7 +15,7 @@ export default function ClientProjectsPage() {
   const myProjects = store.projects.filter((p) => p.clientId === currentClient?.id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
         <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
           My Websites &amp; Applications
@@ -25,11 +25,11 @@ export default function ClientProjectsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {myProjects.map((p) => (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {myProjects.length === 0 ? (<div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/50 px-6 py-12 text-center md:col-span-2"><FolderKanban className="mx-auto h-7 w-7 text-slate-500" /><p className="mt-3 text-sm font-semibold text-slate-200">No projects available yet</p><p className="mt-1 text-xs text-slate-500">Your website and application projects will appear here.</p></div>) : myProjects.map((p) => (
           <div
             key={p.id}
-            className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 hover:border-slate-700 transition"
+            className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6 transition hover:border-slate-700"
           >
             <div className="flex items-start justify-between">
               <div>
