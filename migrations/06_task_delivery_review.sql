@@ -14,7 +14,7 @@ as $$
 declare
   v_project_id uuid;
 begin
-  if (select public.current_app_role()) <> 'CLIENT'::public.user_role then
+  if (select public.current_app_role()) is distinct from 'CLIENT'::public.user_role then
     raise exception 'Only clients can approve submitted work';
   end if;
 
