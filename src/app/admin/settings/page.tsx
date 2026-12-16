@@ -16,7 +16,7 @@ export default function SettingsPage() {
   };
 
   const handleResetData = () => {
-    if (confirm('Are you sure you want to restore the platform database to factory seed data?')) {
+    if (confirm('Restore the demo workspace to its original sample data? Current demo edits will be lost.')) {
       store.resetToSeed();
       setResetMessage(true);
       setTimeout(() => setResetMessage(false), 4000);
@@ -150,12 +150,12 @@ export default function SettingsPage() {
           <span>Demo Data &amp; Database Maintenance</span>
         </div>
         <p className="text-xs text-slate-400">
-          Reset all tables, projects, workers, clients, and activity logs to the clean factory seed state.
+          Reset the in-memory demo workspace data to the original sample records. This does not reset a connected production database.
         </p>
 
         {resetMessage && (
           <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
-            ✓ Database successfully restored to factory seed data!
+            ✓ Demo workspace restored to its sample data.
           </div>
         )}
 
