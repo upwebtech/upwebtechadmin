@@ -19,8 +19,6 @@ export default function InvoicesPage() {
   const [, setTick] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [isNewInvoiceOpen, setIsNewInvoiceOpen] = useState(false);
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState('');
 
   // New Invoice Form
   const [projectId, setProjectId] = useState('');
@@ -28,10 +26,6 @@ export default function InvoicesPage() {
   const [amount, setAmount] = useState('35000');
   const [notes, setNotes] = useState('Development Milestone 1');
 
-  // Record Payment Form
-  const [paymentAmount, setPaymentAmount] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('UPI Business');
-  const [reference, setReference] = useState('');
 
   useEffect(() => {
     return store.subscribe(() => setTick((t) => t + 1));
@@ -74,16 +68,7 @@ export default function InvoicesPage() {
     setIsNewInvoiceOpen(false);
   };
 
-  const handleRecordPayment = (e: React.FormEvent) => {
-    e.preventDefault();
-    const pAmt = parseFloat(paymentAmount) || 0;
-    if (!selectedInvoiceId || pAmt <= 0) return;
 
-    store.recordPayment(selectedInvoiceId, pAmt, paymentMethod, reference);
-    setIsPaymentOpen(false);
-    setPaymentAmount('');
-    setReference('');
-  };
 
   return (
     <div className="space-y-6">
@@ -97,7 +82,7 @@ export default function InvoicesPage() {
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Generate GST compliant invoices, record payments, and track client receivables
+            Generate GST invoices and track receivables. Payment processing is intentionally locked.
           </p>
         </div>
 
@@ -153,7 +138,7 @@ export default function InvoicesPage() {
                 <th className="p-3.5">Paid Amount</th>
                 <th className="p-3.5">Status</th>
                 <th className="p-3.5">Due Date</th>
-                <th className="p-3.5 text-right">Payment Action</th>
+                <th className="p-3.5 text-right">Payment Processing</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -171,22 +156,9 @@ export default function InvoicesPage() {
                     </td>
                     <td className="p-3.5 text-slate-400">{inv.dueDate}</td>
                     <td className="p-3.5 text-right">
-                      {inv.status !== 'PAID' ? (
-                        <button
-                          onClick={() => {
-                            setSelectedInvoiceId(inv.id);
-                            setPaymentAmount(String(balance));
-                            setIsPaymentOpen(true);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition shadow-sm"
-                        >
-                          + Record Payment
-                        </button>
-                      ) : (
-                        <span className="text-[11px] text-emerald-400 font-semibold flex items-center justify-end gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Fully Paid
-                        </span>
-                      )}
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/5 px-2.5 py-1 text-[10px] font-semibold text-amber-300">
+                        <CreditCard className="h-3 w-3" /> Locked for launch
+                      </span>
                     </td>
                   </tr>
                 );
@@ -281,68 +253,7 @@ export default function InvoicesPage() {
         </div>
       )}
 
-      {/* Record Payment Modal */}
-      {isPaymentOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6 text-slate-100">
-            <h3 className="text-lg font-bold text-white mb-4">Record Payment Receipt</h3>
-            <form onSubmit={handleRecordPayment} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Amount Paid (INR) *</label>
-                <input
-                  type="number"
-                  required
-                  value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                />
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Payment Method</label>
-                <select
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                >
-                  <option value="UPI Business">UPI Business</option>
-                  <option value="Bank Transfer (NEFT/RTGS)">Bank Transfer (NEFT/RTGS)</option>
-                  <option value="Razorpay">Razorpay Online Gateway</option>
-                  <option value="Cheque">Cheque</option>
-                  <option value="Cash">Cash</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">UTR / Transaction Reference</label>
-                <input
-                  type="text"
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  placeholder="e.g. UTR-SBI20261114-893"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPaymentOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-500/20"
-                >
-                  Confirm Payment
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
