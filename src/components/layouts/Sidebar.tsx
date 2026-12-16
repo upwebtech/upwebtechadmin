@@ -22,6 +22,7 @@ export const Sidebar: React.FC = () => {
     { name: 'Clients', href: '/admin/clients', icon: Users },
     { name: 'Team members', href: '/admin/workers', icon: UserCheck },
     { name: 'Projects', href: '/admin/projects', icon: FolderKanban },
+    { name: 'Service requests', href: '/admin/service-requests', icon: ClipboardList },
     { name: 'Tasks & delivery', href: '/admin/tasks', icon: CheckSquare },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
     { name: 'Staging previews', href: '/staging/apollo-retail', icon: ExternalLink },
