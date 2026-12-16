@@ -73,6 +73,8 @@ export default function WorkerTasksPage() {
     setLoading(false);
   }, []);
 
+  // The async loader synchronizes Supabase data after mount; state updates occur after its network request.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
     if (isReady && user) void load();
   }, [isReady, user, load]);
