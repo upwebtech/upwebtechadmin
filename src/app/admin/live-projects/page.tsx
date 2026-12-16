@@ -39,6 +39,8 @@ export default function AdminLiveProjectsPage() {
     setLoading(false);
   }, []);
 
+  // The async loader synchronizes Supabase data after mount; state updates occur after its network request.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(); }, [load]);
 
   const assign = async (projectId: string) => {
