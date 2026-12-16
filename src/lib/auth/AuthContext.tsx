@@ -49,6 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!supabase) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsLoading(false);
       setAuthError('Authentication is not configured. Add the Supabase project URL and anon key.');
       return;
