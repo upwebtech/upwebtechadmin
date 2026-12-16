@@ -49,8 +49,14 @@ export default function ProjectMessagesPage() {
     else { setMessages((data || []) as Message[]); setError(''); }
   }, [selected]);
 
-  useEffect(() => { void loadProjects(); }, [loadProjects]);
-  useEffect(() => { void loadMessages(); }, [loadMessages]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadProjects(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadProjects]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadMessages(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadMessages]);
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
