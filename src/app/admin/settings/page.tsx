@@ -69,7 +69,7 @@ export default function SettingsPage() {
               <label className="block text-xs font-semibold text-slate-300 mb-1">Official Support Email</label>
               <input
                 type="email"
-                defaultValue="contact@upwebtech.com"
+                defaultValue=""
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
               />
             </div>
@@ -77,7 +77,7 @@ export default function SettingsPage() {
               <label className="block text-xs font-semibold text-slate-300 mb-1">Contact Phone</label>
               <input
                 type="text"
-                defaultValue="+91 9876543210"
+                defaultValue=""
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
               />
             </div>
@@ -126,7 +126,7 @@ export default function SettingsPage() {
           <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
             {saved ? (
               <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Settings updated successfully
+                <CheckCircle2 className="w-4 h-4" /> Demo preview acknowledged — settings are not persisted yet
               </span>
             ) : (
               <span></span>
