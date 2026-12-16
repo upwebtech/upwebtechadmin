@@ -49,14 +49,10 @@ export default function WorkerDashboardPage() {
 
   // Timer Tick Effect
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-    if (isTimerRunning) {
-      interval = setInterval(() => {
-        setTimerSeconds((sec) => sec + 1);
-      }, 1000);
-    } else {
-      clearInterval(interval);
-    }
+    if (!isTimerRunning) return;
+    const interval = setInterval(() => {
+      setTimerSeconds((sec) => sec + 1);
+    }, 1000);
     return () => clearInterval(interval);
   }, [isTimerRunning]);
 
