@@ -30,3 +30,12 @@ Important: this migration has not been executed against the user's Supabase proj
 - [ ] Storage buckets have separate RLS policies.
 - [ ] Production secrets are stored only in server-side environment variables.
 - [ ] CI lint and production build both pass.
+
+
+## Stable Auth identity upgrade (Migration 04)
+
+Migration 04 adds a nullable, unique `public.users.auth_user_id` reference to `auth.users.id` and changes the application identity/role helpers to use the verified JWT subject (`auth.uid()`) instead of email matching. This avoids treating a mutable email address as the permanent account identifier.
+
+Migration 04 is a follow-up to migration 03; it does not implement the sign-in UI, provision Auth accounts, or link existing users automatically. A trusted server-side/admin provisioning process must set `auth_user_id` and preserve the existing role. Unlinked and inactive profiles intentionally have no application identity. Never expose the Supabase service-role key or allow browser clients to write `auth_user_id` or `role`.
+
+Test migrations 01, 03, and 04 in order on a disposable Supabase project before production. Verify admin, worker, client, inactive, and unlinked accounts, plus client-to-client and worker-to-worker isolation. Do not apply to the live database until those tests pass.
