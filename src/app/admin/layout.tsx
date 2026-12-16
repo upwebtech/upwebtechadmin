@@ -1,12 +1,14 @@
 'use client';
 
 import React from 'react';
+import { AuthGuard } from '@/components/auth/AuthGuard';
 import { NavProvider } from '@/lib/nav/NavContext';
 import { Sidebar } from '@/components/layouts/Sidebar';
 import { Header } from '@/components/layouts/Header';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
+    <AuthGuard allowedRoles={['SUPER_ADMIN', 'ADMIN']}>
     <NavProvider>
       <div className="min-h-screen bg-transparent text-slate-100">
         <div className="mx-auto flex min-h-screen w-full max-w-[1800px]">
@@ -23,5 +25,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </div>
     </NavProvider>
+    </AuthGuard>
   );
 }
