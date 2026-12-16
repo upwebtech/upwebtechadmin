@@ -412,7 +412,7 @@ export default function WorkerDashboardPage() {
                     <select
                       value={task.status}
                       onChange={(e) =>
-                        store.updateTaskStatus(task.id, e.target.value as TaskStatus, currentWorker.fullName)
+                        store.updateTaskStatus(task.id, e.target.value as TaskStatus, currentWorker?.fullName || user?.fullName || 'Worker')
                       }
                       className="bg-slate-950 border border-slate-800 text-[11px] font-semibold text-cyan-400 rounded-lg px-2.5 py-1 focus:outline-none"
                     >
