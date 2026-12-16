@@ -35,7 +35,10 @@ export default function ActivityLogsPage() {
     setLogs(rows); setError(''); setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
 
   const filtered = useMemo(() => {
     const term = search.toLowerCase();
