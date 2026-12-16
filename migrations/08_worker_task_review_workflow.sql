@@ -121,3 +121,44 @@ CREATE TRIGGER guard_task_workflow_update
 COMMENT ON COLUMN public.tasks.worker_notes IS 'Worker progress notes and review handoff details.';
 COMMENT ON COLUMN public.tasks.submission_url IS 'Optional URL to the worker deliverable for admin review.';
 COMMENT ON COLUMN public.tasks.review_feedback IS 'Admin feedback when approving or requesting changes.';
+
+
+-- Client progress is exposed through a narrow view. Clients must not be able
+-- to read internal worker notes, submission URLs, or admin review feedback.
+DROP POLICY IF EXISTS tasks_read_scope ON public.tasks;
+CREATE POLICY tasks_read_scope ON public.tasks
+  FOR SELECT TO authenticated
+  USING (
+    public.is_staff()
+    OR assigned_worker_id IN (
+      SELECT id FROM public.workers
+      WHERE user_id = public.current_app_profile_id()
+        AND status = 'ACTIVE'
+    )
+    OR public.current_user_is_project_worker(project_id)
+  );
+
+CREATE OR REPLACE VIEW public.client_task_progress
+WITH (security_barrier = true)
+AS
+SELECT
+  t.id,
+  t.project_id,
+  t.title,
+  t.status,
+  t.updated_at,
+  CASE WHEN t.status = 'DONE' THEN t.completed_at ELSE NULL END AS completed_at
+FROM public.tasks t
+WHERE EXISTS (
+  SELECT 1
+  FROM public.projects p
+  JOIN public.clients c ON c.id = p.client_id
+  WHERE p.id = t.project_id
+    AND c.user_id = public.current_app_profile_id()
+);
+
+REVOKE ALL ON public.client_task_progress FROM PUBLIC, anon;
+GRANT SELECT ON public.client_task_progress TO authenticated;
+
+COMMENT ON VIEW public.client_task_progress IS
+  'Client-safe project task progress; excludes worker notes, submission links, and admin feedback.';
