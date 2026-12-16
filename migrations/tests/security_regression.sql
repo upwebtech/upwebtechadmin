@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-07.
+-- Run in Supabase SQL Editor AFTER migrations 01-08.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -41,6 +41,25 @@ BEGIN
 
   IF cardinality(insecure_tables) > 0 THEN
     RAISE EXCEPTION 'RLS is not enabled on: %', array_to_string(insecure_tables, ', ');
+  END IF;
+
+  -- Worker task workflow must expose review fields, policy, and guard trigger.
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'tasks' AND column_name = 'worker_notes'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'tasks' AND column_name = 'review_feedback'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public' AND tablename = 'tasks'
+      AND policyname = 'tasks_worker_update_own' AND cmd = 'UPDATE'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgrelid = 'public.tasks'::regclass
+      AND tgname = 'guard_task_workflow_update' AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Worker task submission/review security workflow is incomplete';
   END IF;
 
   -- Browser roles must not have a policy that permits payment mutations.
