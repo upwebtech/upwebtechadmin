@@ -72,7 +72,7 @@ export default function TasksPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -105,8 +105,16 @@ export default function TasksPage() {
         </div>
       </div>
 
+      {/* Workload overview */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">All tasks</p><p className="mt-2 text-2xl font-bold text-white">{store.tasks.length}</p><p className="mt-1 text-[11px] text-slate-500">Tasks in the workspace</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">In progress</p><p className="mt-2 text-2xl font-bold text-cyan-300">{store.tasks.filter((task) => task.status === 'IN_PROGRESS').length}</p><p className="mt-1 text-[11px] text-slate-500">Currently being worked on</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Awaiting review</p><p className="mt-2 text-2xl font-bold text-amber-300">{store.tasks.filter((task) => task.status === 'IN_REVIEW').length}</p><p className="mt-1 text-[11px] text-slate-500">Submitted for admin QA</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Unassigned</p><p className="mt-2 text-2xl font-bold text-rose-300">{store.tasks.filter((task) => !task.assignedWorkerId && !['DONE', 'CANCELLED'].includes(task.status)).length}</p><p className="mt-1 text-[11px] text-slate-500">Need a team member</p></div>
+      </div>
+
       {/* Filter Bar */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row items-center gap-3">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col md:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -146,10 +154,10 @@ export default function TasksPage() {
       </div>
 
       {/* Tasks Table */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-sm">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950/70 text-slate-400 uppercase font-semibold border-b border-slate-800">
+            <thead className="bg-slate-950/80 text-slate-400 uppercase font-semibold border-b border-slate-800">
               <tr>
                 <th className="p-3.5">Task Title</th>
                 <th className="p-3.5">Project</th>
@@ -160,8 +168,8 @@ export default function TasksPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {filteredTasks.map((task) => (
-                <tr key={task.id} className="hover:bg-slate-800/40 transition">
+              {filteredTasks.length === 0 ? (\n                <tr><td colSpan={6} className="p-10 text-center text-slate-500">No tasks match these filters.</td></tr>\n              ) : filteredTasks.map((task) => (
+                <tr key={task.id} className="transition hover:bg-slate-800/40">
                   <td className="p-3.5 font-bold text-white">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
