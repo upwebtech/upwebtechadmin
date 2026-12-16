@@ -54,11 +54,11 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $$
   select w.id from public.workers w
   where w.user_id = public.current_app_user_id()
   limit 1
-$;
+$$;
 
 -- SECURITY DEFINER avoids recursive project/project_members RLS evaluation.
 create or replace function public.current_app_is_project_member(target_project_id uuid)
@@ -67,13 +67,13 @@ language sql
 stable
 security definer
 set search_path = public, auth
-as $
+as $$
   select exists (
     select 1 from public.project_members pm
     where pm.project_id = target_project_id
       and pm.worker_id = public.current_app_worker_id()
   )
-$;
+$$;
 
 revoke all on function public.current_app_user_id() from public, anon;
 revoke all on function public.current_app_role() from public, anon;
