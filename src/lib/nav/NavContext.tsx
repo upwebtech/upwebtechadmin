@@ -21,7 +21,8 @@ export const NavProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Automatically close mobile sidebar on route change
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect\n    setIsMobileSidebarOpen(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsMobileSidebarOpen(false);
   }, [pathname]);
 
   return (
