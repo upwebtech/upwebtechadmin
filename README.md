@@ -96,7 +96,7 @@ To connect to a live Supabase PostgreSQL database:
 1. Create a free project on [Supabase](https://supabase.com).
 2. Open the **SQL Editor** in Supabase and paste the contents of:
    - `migrations/01_initial_schema.sql` (Creates all tables, foreign keys, and indexes)
-   - `migrations/02_seed_data.sql` (Populates initial business records)
+   - `migrations/02_seed_data.sql` (Populates initial business records)\n   - `migrations/03_supabase_auth_rls.sql` (Links Supabase Auth users to app profiles and enables scoped RLS policies)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
@@ -106,7 +106,7 @@ To connect to a live Supabase PostgreSQL database:
 
 ## Current implementation status
 
-- Admin, Worker, and Client workspaces are separate and protected by role checks in the UI.
+- Admin, Worker, and Client workspaces are separate and protected by role checks in the UI.\n- `/auth` provides the Supabase email/password sign-in and client registration interface; live authentication requires the Supabase setup above.
 - Demo persona selection is explicit; there is no automatic Super Admin session.
 - Client pages only display records matching the selected client account.
 - Invoice creation and receivables tracking are available in preview mode. **Payment processing is intentionally locked**; no live money movement or payment gateway is enabled.
