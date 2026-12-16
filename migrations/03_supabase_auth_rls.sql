@@ -73,6 +73,22 @@ AS $$
   SELECT COALESCE(public.current_app_role() IN ('SUPER_ADMIN', 'ADMIN'), FALSE);
 $$;
 
+CREATE OR REPLACE FUNCTION public.current_user_is_project_worker(target_project_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.project_members pm
+    JOIN public.workers w ON w.id = pm.worker_id
+    WHERE pm.project_id = target_project_id
+      AND w.user_id = public.current_app_profile_id()
+  );
+$;
+
 -- Enable RLS on every table containing operational or customer data.
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;
@@ -141,11 +157,7 @@ CREATE POLICY projects_read_scope ON public.projects
     public.is_staff()
     OR client_id IN (SELECT id FROM public.clients WHERE user_id = public.current_app_profile_id())
     OR assigned_worker_id IN (SELECT id FROM public.workers WHERE user_id = public.current_app_profile_id())
-    OR id IN (
-      SELECT pm.project_id FROM public.project_members pm
-      JOIN public.workers w ON w.id = pm.worker_id
-      WHERE w.user_id = public.current_app_profile_id()
-    )
+    OR public.current_user_is_project_worker(id)
   );
 CREATE POLICY projects_staff_manage ON public.projects
   FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
@@ -169,11 +181,7 @@ CREATE POLICY tasks_read_scope ON public.tasks
       SELECT p.id FROM public.projects p JOIN public.clients c ON c.id = p.client_id
       WHERE c.user_id = public.current_app_profile_id()
     )
-    OR project_id IN (
-      SELECT pm.project_id FROM public.project_members pm
-      JOIN public.workers w ON w.id = pm.worker_id
-      WHERE w.user_id = public.current_app_profile_id()
-    )
+    OR public.current_user_is_project_worker(project_id)
   );
 CREATE POLICY tasks_staff_manage ON public.tasks
   FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
