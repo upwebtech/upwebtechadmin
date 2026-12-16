@@ -142,7 +142,7 @@ export default function WorkerDashboardPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl space-y-7">
       {/* Welcome Banner */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -204,6 +204,14 @@ export default function WorkerDashboardPage() {
           </Link>
         </div>
       )}
+
+      {/* Personal workload snapshot */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Assigned projects</p><p className="mt-2 text-2xl font-bold text-white">{myProjects.length}</p><p className="mt-1 text-[11px] text-slate-500">Projects on your plate</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Open tasks</p><p className="mt-2 text-2xl font-bold text-cyan-300">{pendingTasks.length}</p><p className="mt-1 text-[11px] text-slate-500">Tasks still to complete</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Awaiting QA</p><p className="mt-2 text-2xl font-bold text-amber-300">{reviewTasks.length}</p><p className="mt-1 text-[11px] text-slate-500">Submitted for review</p></div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4"><p className="text-xs text-slate-400">Completed tasks</p><p className="mt-2 text-2xl font-bold text-emerald-300">{completedTasks.length}</p><p className="mt-1 text-[11px] text-slate-500">Approved deliverables</p></div>
+      </div>
 
       {/* Interactive Sprint Time Logger & Metrics Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -312,7 +320,7 @@ export default function WorkerDashboardPage() {
         </div>
 
         {/* Sprint History Summary */}
-        <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4 flex flex-col justify-between">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6 space-y-4 flex flex-col justify-between">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <FileCheck className="w-4 h-4 text-cyan-400" />
@@ -357,7 +365,7 @@ export default function WorkerDashboardPage() {
       </div>
 
       {/* Assigned Tasks Workstation */}
-      <div className="rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-xl">
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 sm:p-6 space-y-4 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-white">My Active Sprint Tasks</h2>
