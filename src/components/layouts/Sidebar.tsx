@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, Users, FolderKanban, CheckSquare, Receipt, ClipboardList,
   TrendingDown, BarChart3, ScrollText, Settings, UserCheck,
-  LogOut, Layers, Bell, ExternalLink, X, ShieldCheck,
+  LogOut, Layers, Bell, ExternalLink, X, ShieldCheck, Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useNav } from '@/lib/nav/NavContext';
