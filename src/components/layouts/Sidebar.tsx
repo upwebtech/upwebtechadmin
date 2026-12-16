@@ -22,6 +22,7 @@ export const Sidebar: React.FC = () => {
     { name: 'Clients', href: '/admin/clients', icon: Users },
     { name: 'Team members', href: '/admin/workers', icon: UserCheck },
     { name: 'Projects', href: '/admin/projects', icon: FolderKanban },
+    { name: 'Live project control', href: '/admin/live-projects', icon: FolderKanban },
     { name: 'Service requests', href: '/admin/service-requests', icon: ClipboardList },
     { name: 'Tasks & delivery', href: '/admin/tasks', icon: CheckSquare },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
@@ -37,6 +38,7 @@ export const Sidebar: React.FC = () => {
   const workerNav = [
     { name: 'My overview', href: '/worker/dashboard', icon: LayoutDashboard },
     { name: 'My projects', href: '/worker/projects', icon: FolderKanban },
+    { name: 'Assigned projects', href: '/worker/live-projects', icon: FolderKanban },
     { name: 'Tasks & sprints', href: '/worker/tasks', icon: CheckSquare },
     { name: 'Notice board', href: '/worker/notices', icon: Bell },
     { name: 'Staging previews', href: '/staging/apollo-retail', icon: ExternalLink },
@@ -45,6 +47,7 @@ export const Sidebar: React.FC = () => {
   const clientNav = [
     { name: 'My workspace', href: '/client/dashboard', icon: LayoutDashboard },
     { name: 'Projects', href: '/client/projects', icon: FolderKanban },
+    { name: 'Project progress', href: '/client/live-projects', icon: FolderKanban },
     { name: 'Request a service', href: '/client/requests', icon: ClipboardList },
     { name: 'Invoices & receipts', href: '/client/invoices', icon: Receipt },
     { name: 'Updates & notices', href: '/client/notices', icon: Bell },
