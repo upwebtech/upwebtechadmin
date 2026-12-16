@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bell, Search, Plus, FileSpreadsheet, Download, Menu, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bell, Search, Plus, FileSpreadsheet, Download, Menu, X, LogOut } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useNav } from '@/lib/nav/NavContext';
 import { ExcelImportModal } from '@/components/excel/ExcelImportModal';
@@ -14,7 +15,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onNewProject }) => {
-  const { role, user } = useAuth();
+  const { role, user, logout } = useAuth();
+  const router = useRouter();
   const { toggleMobileSidebar } = useNav();
   const [isExcelOpen, setIsExcelOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -52,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({ onNewProject }) => {
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-2 rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-3 py-1.5 lg:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <span className="text-[10px] font-medium text-emerald-200">Workspace preview</span>
+            <span className="text-[10px] font-medium text-emerald-200">Secure workspace</span>
           </div>
 
           {isAdmin && (
@@ -73,6 +75,16 @@ export const Header: React.FC<HeaderProps> = ({ onNewProject }) => {
               )}
             </>
           )}
+
+          <div className="hidden items-center gap-2 border-l border-slate-800 pl-3 sm:flex">
+            <div className="max-w-[150px] text-right">
+              <p className="truncate text-[11px] font-semibold text-slate-200">{user?.fullName || 'Account'}</p>
+              <p className="text-[9px] uppercase tracking-wider text-slate-500">{role?.replace('_', ' ') || 'Member'}</p>
+            </div>
+            <button onClick={async () => { await logout(); router.replace('/login'); }} className="rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-slate-400 transition hover:border-red-400/30 hover:text-red-300" title="Sign out" aria-label="Sign out">
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
 
           <div className="relative">
             <button onClick={() => setShowNotifications((value) => !value)} className="relative rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-slate-400 transition hover:border-slate-700 hover:text-white" aria-label="Notifications" aria-expanded={showNotifications}>
