@@ -27,6 +27,8 @@ export default function WorkerWorkboardPage(){
     setTasks((data||[]) as unknown as Task[]);
     setLoading(false);
   },[user]);
+  // Async Supabase loading updates state after the request resolves.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{void load();},[load]);
 
   async function updateStatus(task:Task,status:string){
