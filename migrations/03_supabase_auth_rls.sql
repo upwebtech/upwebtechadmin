@@ -37,7 +37,7 @@ BEGIN
   SELECT id, registered_name, registered_name, LOWER(NEW.email), NULL
   FROM public.users
   WHERE auth_user_id = NEW.id
-  ON CONFLICT (user_id) DO NOTHING;
+  ON CONFLICT (user_id) WHERE user_id IS NOT NULL DO NOTHING;
 
   RETURN NEW;
 END;
