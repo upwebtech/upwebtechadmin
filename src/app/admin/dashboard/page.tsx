@@ -107,7 +107,7 @@ export default function AdminDashboardPage() {
     (project) => project.status !== 'COMPLETED' && project.status !== 'CANCELLED',
   );
   const reviewTasks = tasks.filter((task) => task.status === 'IN_REVIEW');
-  const openTasks = tasks.filter((task) => task.status !== 'COMPLETED' && task.status !== 'CANCELLED');
+  const openTasks = tasks.filter((task) => task.status !== 'DONE');
 
   const dueSoonCount = projects.filter((project) => {
     if (!project.deadline || project.status === 'COMPLETED' || project.status === 'CANCELLED') return false;
