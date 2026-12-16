@@ -26,10 +26,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const savedRole = sessionStorage.getItem(SESSION_KEY) as UserRole | null;
     if (savedRole && VALID_ROLES.includes(savedRole)) {
       const savedUser = store.users.find((candidate) => candidate.role === savedRole && candidate.status === 'ACTIVE');
-      if (savedUser) setUser(savedUser);
+      // Restore the browser session during hydration.\n      // eslint-disable-next-line react-hooks/set-state-in-effect\n      if (savedUser) setUser(savedUser);
       else sessionStorage.removeItem(SESSION_KEY);
     }
-    setIsReady(true);
+    // eslint-disable-next-line react-hooks/set-state-in-effect\n    setIsReady(true);
   }, []);
 
   const loginAs = (targetRole: UserRole, userEmail?: string) => {
