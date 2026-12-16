@@ -73,7 +73,9 @@ BEGIN
        OR NEW.title IS DISTINCT FROM OLD.title
        OR NEW.description IS DISTINCT FROM OLD.description
        OR NEW.priority IS DISTINCT FROM OLD.priority
+       OR NEW.start_date IS DISTINCT FROM OLD.start_date
        OR NEW.deadline IS DISTINCT FROM OLD.deadline
+       OR NEW.submitted_at IS DISTINCT FROM OLD.submitted_at
        OR NEW.review_feedback IS DISTINCT FROM OLD.review_feedback
        OR NEW.reviewed_at IS DISTINCT FROM OLD.reviewed_at
        OR NEW.reviewed_by IS DISTINCT FROM OLD.reviewed_by
