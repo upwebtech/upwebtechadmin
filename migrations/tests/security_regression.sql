@@ -15,7 +15,6 @@ DECLARE
   missing_tables TEXT[] := ARRAY[]::TEXT[];
   insecure_tables TEXT[] := ARRAY[]::TEXT[];
   unsafe_payment_policies TEXT[] := ARRAY[]::TEXT[];
-  unsafe_functions TEXT[] := ARRAY[]::TEXT[];
   function_name TEXT;
   function_oid REGPROCEDURE;
   function_config TEXT[];
@@ -58,6 +57,16 @@ BEGIN
       array_to_string(unsafe_payment_policies, ', ');
   END IF;
 
+  -- The browser roles must not have table-level payment mutation privileges either.
+  IF has_table_privilege('anon', 'public.payments', 'INSERT')
+     OR has_table_privilege('anon', 'public.payments', 'UPDATE')
+     OR has_table_privilege('anon', 'public.payments', 'DELETE')
+     OR has_table_privilege('authenticated', 'public.payments', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.payments', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.payments', 'DELETE') THEN
+    RAISE EXCEPTION 'Browser roles have direct payment mutation privileges';
+  END IF;
+
   -- Critical privileged RPCs must be SECURITY DEFINER with a pinned search_path.
   FOREACH function_name IN ARRAY ARRAY[
     'assign_project_worker(uuid,uuid)',
@@ -78,6 +87,13 @@ BEGIN
         function_name;
     END IF;
   END LOOP;
+
+  IF has_function_privilege('anon', 'public.assign_project_worker(uuid,uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.assign_project_worker(uuid,uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.convert_service_request_to_project(uuid)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.convert_service_request_to_project(uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Privileged RPC execute grants are not restricted to authenticated users';
+  END IF;
 
   -- The role lookup must be derived from the authenticated profile, not user metadata.
   IF to_regprocedure('public.current_app_role()') IS NULL
